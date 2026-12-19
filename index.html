@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>حكايا الصينية</title>
+<meta name="description" content="موقع لتعلّم الصينية للناطقين بالعربية من قصص خيالية مصوّرة من HSK 1 إلى HSK 7–9. فيه نطق بالصينية مع تظليل الكلمة وpinyin فوق الحروف، ودفتر كلمات ومراجعة متباعدة، وتدريب النغمات، وكتابة الحروف بترتيب خطوطها، وكلمات القياس، ومصادر للاستماع والقراءة والكتابة والتحدث، وخطة دراسة وتحليل للكتابة. Chinese graded stories, HSK vocabulary, pinyin, tone trainer and hanzi stroke order for Arabic speakers.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@400;500;600;700;800&family=LXGW+WenKai+TC&family=Noto+Sans+SC:wght@400;700&family=Noto+Serif+SC:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#home" aria-label="الرئيسية">
+    <svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><path d="M6 10c6-3 10-3 14 0v22c-4-3-8-3-14 0z" fill="#ffb31a"/><path d="M34 10c-6-3-10-3-14 0v22c4-3 8-3 14 0z" fill="#fff"/><circle cx="29" cy="6" r="2.4" fill="#ffb31a"/></svg>
+    <span>حكايا <b lang="zh-CN">中文</b></span>
+  </a>
+  <nav class="scroll" id="nav">
+    <a href="#home">الرئيسية</a>
+    <a href="#stories">القصص</a>
+    <a href="#notebook">دفتري <span id="nbCount" class="pill"></span></a>
+    <a href="#practice">تدريب</a>
+    <a href="#plan">خطتي</a>
+    <a href="#skills">المهارات الأربع</a>
+    <a href="#tones">النغمات</a>
+  </nav>
+  <button type="button" class="hb" id="langBtn" aria-label="English">EN</button>
+  <details class="more" id="look"><summary aria-label="الشكل والحجم"><span class="en">Aa</span></summary><div id="lookIn"></div></details>
+  <details class="more" id="more"><summary><span class="wide">المزيد</span><span class="mob">القائمة</span> <span id="moreCount" class="pill"></span></summary><div>
+    <a href="#hanzi">كتابة الحروف</a>
+    <a href="#measure">كلمات القياس</a>
+    <a href="#idioms">التعابير الاصطلاحية</a>
+    <a href="#colloc">التراكيب</a>
+    <a href="#community">قصص الطلاب</a>
+    <a href="#talent">المواهب</a>
+    <a href="#articles">مقالات</a>
+    <a href="#videos">فيديوهات</a>
+    <a href="#support">ادعمنا</a>
+    <a href="#admin" id="adminNav" hidden>المشرف <span id="adminCount" class="pill"></span></a>
+  </div></details>
+</header>
+
+<main id="view" tabindex="-1"><p class="loading">جارٍ التحميل…</p></main>
+
+<footer class="foot">
+  <div class="foot-in">
+    <div>
+      <b>حكايا 中文</b>
+      <p>قصص خيالية، كلمات حقيقية. محتوى أصلي: الجمل والقصص مكتوبة خصيصاً للموقع.</p>
+    </div>
+    <div id="tgFoot"></div>
+    <p class="small">تقدّمك وكلماتك الخاصة وتلوينك وملاحظاتك وخطتك وكتاباتك محفوظة في هذا المتصفح فقط. القصص المرسلة والتعليقات تُحفظ في الموقع ويراها المشرف.</p>
+  </div>
+</footer>
+
+<div id="sheet" class="sheet" hidden>
+  <div class="sheet-bg" data-close></div>
+  <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <button class="x" data-close aria-label="إغلاق">×</button>
+    <div id="sheetBody"></div>
+  </div>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/pinyin-pro@3.26.0/dist/index.js"></script>
+<script src="data/rows.js"></script>
+<script src="data/hsk1.js"></script>
+<script src="data/hsk2.js"></script>
+<script src="data/hsk3.js"></script>
+<script src="data/hsk4.js"></script>
+<script src="data/hsk5.js"></script>
+<script src="data/hsk6.js"></script>
+<script src="data/hsk7.js"></script>
+<script src="data/more-1.js"></script>
+<script src="data/more-2.js"></script>
+<script src="data/more-3.js"></script>
+<script src="data/more-4.js"></script>
+<script src="data/more-5.js"></script>
+<script src="data/more-6.js"></script>
+<script src="data/more-7.js"></script>
+<script src="data/more-8.js"></script>
+<script src="data/more-9.js"></script>
+<script src="data/more-10.js"></script>
+<script src="data/more-11.js"></script>
+<script src="data/more-12.js"></script>
+<script src="data/more-13.js"></script>
+<script src="data/more-14.js"></script>
+<script src="data/more-15.js"></script>
+<script src="data/more-16.js"></script>
+<script src="data/more-17.js"></script>
+<script src="data/more-18.js"></script>
+<script src="data/more-19.js"></script>
+<script src="data/more-20.js"></script>
+  <script src="data/more-21.js"></script>
+  <script src="data/more-22.js"></script>
+<script src="data/more-23.js"></script>
+<script src="data/more-24.js"></script>
+<script src="data/more-25.js"></script>
+<script src="data/more-26.js"></script>
+<script src="data/more-27.js"></script>
+<script src="data/more-28.js"></script>
+<script src="data/more-29.js"></script>
+<script src="data/articles.js"></script>
+<script src="data/videos.js"></script>
+<script src="data/articles-en.js"></script>
+<script src="data/skills.js"></script>
+<script src="i18n.js"></script>
+<script src="marks.js"></script>
+<script src="extras.js"></script>
+<script src="plus.js"></script>
+<script src="audio/index.js"></script>
+<script src="audio.js"></script>
+<script src="skills.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
