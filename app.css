@@ -392,3 +392,27 @@ button.nt::after{content:'';position:absolute;inset:-9px}
 .sk4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}@media(max-width:980px){.sk4{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.sk4{grid-template-columns:minmax(0,1fr)}}
 .sk4 a{display:flex;flex-direction:column;gap:4px;padding:18px;border-radius:20px;color:#fff;text-decoration:none;min-height:150px}.sk4 b{font-size:24px;line-height:1.2}.sk4 i{font:600 46px/1 var(--en);opacity:.9}
 .fee{display:inline-block;font-size:13px;font-weight:700;border-radius:8px;padding:0 8px;background:light-dark(#dff3ea,#0f3d31);color:light-dark(#0c5a43,#a6ecd2)}.fee.p{background:light-dark(#fff0cf,#463409);color:light-dark(#6d4600,#ffd88a)}
+
+/* Reader controls */
+.btn,.chips button,#player button,#player select{transition:background-color .16s,box-shadow .16s,transform .16s}
+.btn:not(.ghost),.chips button,#player select{border-radius:12px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 9%,transparent)}
+:is(button,.btn,select):focus-visible{outline:3px solid light-dark(var(--teal),var(--mint));outline-offset:2px}
+@media(hover:hover){:is(button,.btn):enabled:hover,a.btn:hover{filter:brightness(.96);transform:translateY(-1px)}}
+#player{box-shadow:0 5px 16px #3815120a}
+#player .pl-o{flex-wrap:wrap;overflow:visible;gap:6px}
+#player .pl-o>*{min-width:0;min-height:42px;padding-inline:12px}
+#player #rate,#player [data-a=v]{font-weight:700}
+#player [aria-expanded=true],#player .pl-o .on{background:var(--teal);color:white}
+#player #play{box-shadow:0 3px 9px #ad68002b}
+#player .narrator{display:grid;gap:4px;min-width:0;max-width:100%;font-size:14px;font-weight:700}
+#narrator{width:min(100%,320px);min-width:0;max-width:100%}
+@media(max-width:680px){
+ #player .pl-o{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+ #player .pl-o>*{font-size:14px;padding-inline:5px;width:100%}
+ #player .pl-o>*{grid-column:span 2}
+ #player #rate,#player [data-a=v]{grid-column:span 3}
+ #player .pl-m{gap:4px}
+ #plR{min-width:0}
+ #plV{max-height:32dvh}
+}
+@media(prefers-reduced-motion:reduce){.btn,.chips button,#player button,#player select{transition:none;transform:none!important}}

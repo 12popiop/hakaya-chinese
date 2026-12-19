@@ -4,8 +4,8 @@
 window.hkAudio = api => {
 const {$, esc, S, save, toast, WORDS, ALL} = api;
 const SP = window.speechSynthesis, FILES = window.HK_AUDIO || {voices: {}};
-const RATES = [0.65, 0.75, 0.85, 0.9, 1, 1.1, 1.25];
-const BEST = {HSK1: 0.75, HSK2: 0.85, HSK3: 0.9, HSK4: 1, HSK5: 1, HSK6: 1, 'HSK7-9': 1};
+const RATES = [0.65, 0.75, 0.85, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2];
+const BEST = Object.fromEntries(['HSK1','HSK2','HSK3','HSK4','HSK5','HSK6','HSK7-9'].map(l => [l, 1.1]));
 const CV = ['buttery', 'airy', 'glassy', 'rounded'];
 if (!S.rates || typeof S.rates !== 'object') {
   S.rates = {};
@@ -21,8 +21,8 @@ const rateFor = l => RATES.includes(S.rates[l]) ? S.rates[l] : BEST[l] || 0.9;
 /* ---------- أصوات الجهاز ---------- */
 let voices = [];
 const loadVoices = () => { try { voices = SP ? SP.getVoices() : []; } catch (e) { voices = []; } if ($('#plV')) panel(); };
-const FEM = /\b(female|zira|aria|jenny|sonia|libby|maisie|hazel|susan|ava|emma|michelle|ana|samantha|karen|kate|serena|martha|allison|victoria|fiona|moira|tessa|catherine|stephanie|nicky|zoe|heera|neerja|clara|natasha|molly|emily|leah|luna|joelle|noelle)/i;
-const MAL = /\b(male|david|mark|guy|ryan|thomas|george|daniel|oliver|arthur|alex|aaron|tom|brian|andrew|eric|roger|steffan|christopher|evan|nathan|gordon|rishi|lee|james|liam|william|connor|sean|ravi|prabhat)\b/i;
+const FEM = /\b(xiaoxiao|xiaoyi|huihui|yaoyao|tingting|hanhan|female|zira|aria|jenny|sonia|libby|maisie|hazel|susan|ava|emma|michelle|ana|samantha|karen|kate|serena|martha|allison|victoria|fiona|moira|tessa|catherine|stephanie|nicky|zoe|heera|neerja|clara|natasha|molly|emily|leah|luna|joelle|noelle)/i;
+const MAL = /\b(yunxi|yunjian|yunyang|kangkang|zhiwei|male|david|mark|guy|ryan|thomas|george|daniel|oliver|arthur|alex|aaron|tom|brian|andrew|eric|roger|steffan|christopher|evan|nathan|gordon|rishi|lee|james|liam|william|connor|sean|ravi|prabhat)\b/i;
 const ODD = /albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|kathy|ralph|eddy|flo\b|grandma|grandpa|reed|rocko|sandy|shelley|espeak/i;
 const NAT = /natural|neural|premium|enhanced|siri|wavenet|-network/i;
 const genOf = v => FEM.test(v.name) ? 'f' : MAL.test(v.name) ? 'm' : '';
@@ -32,12 +32,14 @@ const badV = new Set();
 function retry(v) { if (!v || badV.size >= 2) return false; badV.add(v.name); const p = pick(S.acc, S.gen); return !!p.v; }
 const NOZH = 'لا يوجد صوت صيني في هذا الجهاز. أضف اللغة الصينية من إعدادات الجهاز، أو افتح الموقع في Edge.';
 const NOSND = 'تعذّر تشغيل الصوت في هذا المتصفح. جرّب Chrome أو Edge.';
+const voiceKey = v => v.voiceURI || v.name;
+const matches = (v, acc) => langOf(v).startsWith(acc === 'TW' ? 'zh-tw' : 'zh-cn') && !/cantonese|粤|粵|sin-?ji/i.test(v.name) && !badV.has(v.name);
 function pick(acc, gen) {
   const want = acc === 'TW' ? 'zh-tw' : 'zh-cn';
   let best = null, top = -1e9;
   voices.forEach(v => {
     const l = langOf(v); if (!l.startsWith('zh') || /zh-(hk|mo)|yue/.test(l) || /cantonese|粤|粵|sin-?ji/i.test(v.name) || badV.has(v.name)) return;
-    const n = (l.startsWith(want) ? 200 : 0) + (genOf(v) === gen ? 45 : genOf(v) ? 0 : 10) + (NAT.test(v.name) ? 40 : /google/i.test(v.name) ? 20 : 0) - (ODD.test(v.name) ? 120 : 0) + (v.default ? 1 : 0);
+    const n = (S.eng === 'device' && matches(v, acc) && voiceKey(v) === S.narrator ? 1000 : 0) + (l.startsWith(want) ? 200 : 0) + (genOf(v) === gen ? 45 : genOf(v) ? 0 : 10) + (NAT.test(v.name) ? 40 : /google/i.test(v.name) ? 20 : 0) - (ODD.test(v.name) ? 120 : 0) + (v.default ? 1 : 0);
     if (n > top) { top = n; best = v; }
   });
   return {v: best, acc: !!best && langOf(best).startsWith(want), gen: !!best && genOf(best) === gen, nat: !!best && NAT.test(best.name)};
@@ -213,6 +215,7 @@ function start(i, at = 0) {
   if (R.eng === 'file') fPlay(); else if (R.eng === 'claude') cPlay(); else dPlay(R.i, at);
 }
 function engine() {
+  if (S.eng === 'auto' && pick(S.acc, S.gen).acc && pick(S.acc, S.gen).nat && pick(S.acc, S.gen).gen) return 'device';
   if (S.eng === 'auto' && fileFor()) return 'file';
   if (S.eng === 'claude' && canT()) return 'claude';
   if (S.eng === 'device') return 'device';
@@ -342,10 +345,10 @@ function player() {
     </div>
     <div class="pl-o">
       <select id="rate" aria-label="السرعة"></select>
+      <button type="button" class="btn" data-a="v" aria-expanded="false" aria-controls="plV">الصوت</button>
       <select id="pyS" aria-label="إظهار pinyin"><option value="all">pinyin: الكل</option><option value="new">pinyin: الجديدة فقط</option><option value="off">بلا pinyin</option></select>
       <button type="button" class="btn" data-a="s" aria-pressed="false">كرّر الجملة</button>
       <button type="button" class="btn" data-a="p" aria-pressed="false">كرّر الفقرة</button>
-      <button type="button" class="btn" data-a="v" aria-expanded="false" aria-controls="plV">الصوت</button>
     </div>
     <div id="plV" hidden></div>
   </div></div>`;
@@ -359,17 +362,21 @@ const chips = (n, k, on, list) => `<fieldset><legend>${n}</legend><div class="ch
 function panel() {
   const b = $('#plV'); if (!b) return;
   const p = pick(S.acc, S.gen), e = engine(), ar = S.acc === 'TW' ? 'تايوان' : 'الصين';
-  const msg = e === 'file' ? 'تسمع تسجيلاً جاهزاً بالنطق الصيني المعياري، وتوقيت الكلمات داخل الجملة تقريبي.'
+  const options = voices.filter(v => matches(v, S.acc));
+  const en = S.ui?.lang === 'en';
+  const custom = e === 'device' && p.v && voiceKey(p.v) === S.narrator;
+  const msg = custom ? esc(p.v.name) : e === 'file' ? 'تسمع تسجيلاً جاهزاً بالنطق الصيني المعياري، وتوقيت الكلمات داخل الجملة تقريبي.'
     : e === 'claude' ? 'تسمع الآن صوت Claude. لهجته ثابتة ولا تتبع اختيار اللهجة، وتوقيت الكلمات تقريبي.'
     : !p.v ? 'لا يوجد صوت صيني في هذا الجهاز. أضف اللغة الصينية من إعدادات الجهاز، أو افتح الموقع في Edge.'
     : !p.acc ? 'لا يوجد صوت بهذه اللهجة في جهازك، فتسمع أقرب صوت صيني.'
     : !p.gen ? (S.gen === 'f' ? 'لا يوجد صوت نسائي بهذه اللهجة في جهازك، فتسمع الصوت المتاح.' : 'لا يوجد صوت رجالي بهذه اللهجة في جهازك، فتسمع الصوت المتاح.')
     : p.nat ? 'تسمع صوتاً طبيعياً من جهازك.' : 'تسمع الصوت العادي في جهازك.';
   b.innerHTML = chips('اللهجة', 'acc', S.acc, [['CN', 'الصين'], ['TW', 'تايوان']]) + chips('المتحدث', 'gen', S.gen, [['f', 'امرأة'], ['m', 'رجل']])
-    + (T && !tOff ? chips('المصدر', 'eng', S.eng, [['auto', 'الأفضل تلقائياً'], ['claude', 'صوت Claude'], ['device', 'صوت الجهاز']]) : '')
+    + chips('المصدر', 'eng', S.eng, [['auto', 'الأفضل تلقائياً'], ...(T && !tOff ? [['claude','صوت Claude']] : []), ['device','صوت الجهاز']])
+    + (options.length ? `<label class="narrator">${en ? 'Device voice' : 'صوت الجهاز'}<select id="narrator" dir="auto"><option value="">${en ? 'Automatic' : 'اختيار تلقائي'}</option>${options.map(v => `<option value="${esc(voiceKey(v))}"${custom && p.v === v ? ' selected' : ''}>${esc(v.name)}</option>`).join('')}</select></label>` : '')
     + (e === 'claude' ? chips('نبرة Claude', 'cv', S.cv, CV.map((v, i) => [v, 'نبرة ' + (i + 1)])) : '')
     + `<p class="small">${msg}</p><p class="small">الأصوات مولّدة آلياً وليست تسجيلاً لشخص حقيقي.</p>`;
-  const v = $('[data-a="v"]'); if (v) v.textContent = e === 'claude' ? 'الصوت: Claude' : ar === 'تايوان' ? 'الصوت: تايوان' : 'الصوت: الصين';
+  const v = $('[data-a="v"]'); if (v) v.textContent = 'الصوت';
 }
 function ui() {
   const b = $('#play'); if (!b) return;
@@ -393,6 +400,11 @@ function seek(v) {
 }
 document.addEventListener('input', ev => { if (ev.target.id === 'plR') { drag = true; const r = ev.target; r.style.setProperty('--p', r.value / 10 + '%'); $('#plT').textContent = clock(r.value / 1000 * (R.eng === 'file' && Q ? Q.m.d * 1000 : R.total * R.cal / rate())); } });
 document.addEventListener('change', ev => {
+  if (ev.target.id === 'narrator') {
+    S.narrator = ev.target.value;
+    S.eng = S.narrator ? 'device' : 'auto';
+    save(); redo(); panel(); $('#narrator')?.focus(); return;
+  }
   if (ev.target.id === 'plR') { drag = false; seek(+ev.target.value); }
   if (ev.target.id === 'rate') {
     S.rates[R.lvl] = +ev.target.value; save();
@@ -437,7 +449,8 @@ function click(t) {
     return true;
   }
   const v = t.closest('[data-v]');
-  if (v && v.closest('#plV')) { const [k, x] = v.dataset.v.split(':'); S[k] = x; save(); if (k === 'eng' && x === 'claude') tWait = 0; redo(); panel(); const f = $(`#plV [data-v="${v.dataset.v}"]`); if (f) f.focus(); return true; }
+  if (v && v.closest('#plV')) { const [k, x] = v.dataset.v.split(':'); if (['acc','gen','eng'].includes(k)) S.narrator = '';
+    S[k] = x; save(); if (k === 'eng' && x === 'claude') tWait = 0; redo(); panel(); const f = $(`#plV [data-v="${v.dataset.v}"]`); if (f) f.focus(); return true; }
   const b = t.closest('.wbar [data-b]');
   if (b) {
     const k = b.dataset.b, i = +bar.dataset.s, w = bar.dataset.w;
