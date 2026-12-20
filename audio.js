@@ -5,7 +5,7 @@ window.hkAudio = api => {
 const {$, esc, S, save, toast, WORDS, ALL} = api;
 const SP = window.speechSynthesis, FILES = window.HK_AUDIO || {voices: {}};
 const RATES = [0.65, 0.75, 0.85, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2];
-const BEST = Object.fromEntries(['HSK1','HSK2','HSK3','HSK4','HSK5','HSK6','HSK7-9'].map(l => [l, 1.1]));
+const BEST = Object.fromEntries(['HSK1','HSK2','HSK3','HSK4','HSK5','HSK6','HSK7-9'].map(l => [l, 1]));
 const CV = ['buttery', 'airy', 'glassy', 'rounded'];
 if (!S.rates || typeof S.rates !== 'object') {
   S.rates = {};
@@ -16,7 +16,7 @@ if (!['f', 'm'].includes(S.gen)) S.gen = 'f';
 if (!['CN', 'TW'].includes(S.acc)) S.acc = 'CN';
 if (!['auto', 'claude', 'device'].includes(S.eng)) S.eng = 'auto';
 if (!CV.includes(S.cv)) S.cv = CV[0];
-const rateFor = l => RATES.includes(S.rates[l]) ? S.rates[l] : BEST[l] || 0.9;
+const rateFor = l => RATES.includes(S.rates[l]) ? S.rates[l] : BEST[l] || 1;
 
 /* ---------- أصوات الجهاز ---------- */
 let voices = [];
@@ -115,7 +115,7 @@ async function blob(url) {
 }
 function quiet() { one++; if (SP) SP.cancel(); if (clip) { clip.pause(); clip = null; } }
 async function say(text, o = {}) {
-  const acc = o.acc || S.acc, my = ++one, rate = o.rate || (R.lvl ? Math.min(1, rateFor(R.lvl)) : 0.9), times = o.times || 1;
+  const acc = o.acc || S.acc, my = ++one, rate = o.rate || (R.lvl ? Math.min(1, rateFor(R.lvl)) : 1), times = o.times || 1;
   const again = n => { if (my === one && n > 1) setTimeout(() => { if (my === one) go(n - 1); }, 650); };
   let seg = null, src = '';
   if (S.eng === 'auto' && voicesFor(acc).length) { try { seg = await clipOf(text, acc); if (seg) src = await blob(seg.url); } catch (e) { seg = null; } if (my !== one) return; }
@@ -215,7 +215,6 @@ function start(i, at = 0) {
   if (R.eng === 'file') fPlay(); else if (R.eng === 'claude') cPlay(); else dPlay(R.i, at);
 }
 function engine() {
-  if (S.eng === 'auto' && pick(S.acc, S.gen).acc && pick(S.acc, S.gen).nat && pick(S.acc, S.gen).gen) return 'device';
   if (S.eng === 'auto' && fileFor()) return 'file';
   if (S.eng === 'claude' && canT()) return 'claude';
   if (S.eng === 'device') return 'device';
@@ -344,8 +343,9 @@ function player() {
       <span class="pl-t" id="plT">0:00</span><input type="range" id="plR" min="0" max="1000" value="0" step="1" aria-label="موضع القراءة"><span class="pl-t" id="plD"></span>
     </div>
     <div class="pl-o">
-      <select id="rate" aria-label="السرعة"></select>
-      <button type="button" class="btn" data-a="v" aria-expanded="false" aria-controls="plV">الصوت</button>
+      <button type="button" class="btn" data-a="normal" dir="ltr" style="background:#09665f;color:white;font-weight:700;grid-column:span 2" aria-label="${S.ui?.lang === 'en' ? 'Reset speed to 1×' : 'إعادة السرعة إلى 1×'}">${S.ui?.lang === 'en' ? 'Normal' : 'عادي'} 1×</button>
+      <select style="grid-column:span 2;border:2px solid var(--teal)" id="rate" aria-label="السرعة"></select>
+      <button type="button" class="btn" style="grid-column:span 2" data-a="v" aria-expanded="false" aria-controls="plV">الصوت</button>
       <select id="pyS" aria-label="إظهار pinyin"><option value="all">pinyin: الكل</option><option value="new">pinyin: الجديدة فقط</option><option value="off">بلا pinyin</option></select>
       <button type="button" class="btn" data-a="s" aria-pressed="false">كرّر الجملة</button>
       <button type="button" class="btn" data-a="p" aria-pressed="false">كرّر الفقرة</button>
@@ -357,7 +357,7 @@ function mount(id, lvl) {
   R.id = id; R.lvl = BEST[lvl] ? lvl : 'HSK3'; R.i = 0; R.at = 0; R.cal = 1; R.loop = '';
   weigh(); rates(); panel(); ui(); time();
 }
-function rates() { const r = $('#rate'), b = BEST[R.lvl]; if (r) r.innerHTML = RATES.map(x => `<option value="${x}"${x === rate() ? ' selected' : ''}>${x.toFixed(2)}×${x === b ? ' · مقترحة' : ''}</option>`).join(''); }
+function rates() { const r = $('#rate'); if (r) r.innerHTML = RATES.map(x => `<option value="${x}"${x === rate() ? ' selected' : ''}>${S.ui?.lang === 'en' ? 'Speed' : 'السرعة'} ${x}×</option>`).join(''); }
 const chips = (n, k, on, list) => `<fieldset><legend>${n}</legend><div class="chips">${list.map(([v, t]) => `<button type="button" data-v="${k}:${v}" class="${v === on ? 'on' : ''}" aria-pressed="${v === on}">${t}</button>`).join('')}</div></fieldset>`;
 function panel() {
   const b = $('#plV'); if (!b) return;
@@ -365,14 +365,14 @@ function panel() {
   const options = voices.filter(v => matches(v, S.acc));
   const en = S.ui?.lang === 'en';
   const custom = e === 'device' && p.v && voiceKey(p.v) === S.narrator;
-  const msg = custom ? esc(p.v.name) : e === 'file' ? 'تسمع تسجيلاً جاهزاً بالنطق الصيني المعياري، وتوقيت الكلمات داخل الجملة تقريبي.'
+  const msg = custom ? esc(p.v.name) : e === 'file' ? (en ? 'Kokoro · Standard Mandarin · Approximate word timing' : 'تسجيل Kokoro بالصينية المعيارية. توقيت الكلمات تقريبي.')
     : e === 'claude' ? 'تسمع الآن صوت Claude. لهجته ثابتة ولا تتبع اختيار اللهجة، وتوقيت الكلمات تقريبي.'
     : !p.v ? 'لا يوجد صوت صيني في هذا الجهاز. أضف اللغة الصينية من إعدادات الجهاز، أو افتح الموقع في Edge.'
     : !p.acc ? 'لا يوجد صوت بهذه اللهجة في جهازك، فتسمع أقرب صوت صيني.'
     : !p.gen ? (S.gen === 'f' ? 'لا يوجد صوت نسائي بهذه اللهجة في جهازك، فتسمع الصوت المتاح.' : 'لا يوجد صوت رجالي بهذه اللهجة في جهازك، فتسمع الصوت المتاح.')
     : p.nat ? 'تسمع صوتاً طبيعياً من جهازك.' : 'تسمع الصوت العادي في جهازك.';
   b.innerHTML = chips('اللهجة', 'acc', S.acc, [['CN', 'الصين'], ['TW', 'تايوان']]) + chips('المتحدث', 'gen', S.gen, [['f', 'امرأة'], ['m', 'رجل']])
-    + chips('المصدر', 'eng', S.eng, [['auto', 'الأفضل تلقائياً'], ...(T && !tOff ? [['claude','صوت Claude']] : []), ['device','صوت الجهاز']])
+    + chips('المصدر', 'eng', S.eng, [['auto', fileFor() ? 'Kokoro' : (en ? 'Automatic' : 'تلقائي')], ...(T && !tOff ? [['claude','صوت Claude']] : []), ['device','صوت الجهاز']])
     + (options.length ? `<label class="narrator">${en ? 'Device voice' : 'صوت الجهاز'}<select id="narrator" dir="auto"><option value="">${en ? 'Automatic' : 'اختيار تلقائي'}</option>${options.map(v => `<option value="${esc(voiceKey(v))}"${custom && p.v === v ? ' selected' : ''}>${esc(v.name)}</option>`).join('')}</select></label>` : '')
     + (e === 'claude' ? chips('نبرة Claude', 'cv', S.cv, CV.map((v, i) => [v, 'نبرة ' + (i + 1)])) : '')
     + `<p class="small">${msg}</p><p class="small">الأصوات مولّدة آلياً وليست تسجيلاً لشخص حقيقي.</p>`;
@@ -443,7 +443,11 @@ function click(t) {
   const a = t.closest('[data-a]');
   if (a && a.closest('#player')) {
     const k = a.dataset.a;
-    if (k === 'prev') jump(-1); else if (k === 'next') jump(1);
+    if (k === 'normal') {
+      const select = $('#rate');
+      select.value = '1';
+      select.dispatchEvent(new Event('change', {bubbles: true}));
+    } else if (k === 'prev') jump(-1); else if (k === 'next') jump(1);
     else if (k === 'v') { const b = $('#plV'); b.hidden = !b.hidden; a.setAttribute('aria-expanded', !b.hidden); if (!b.hidden) panel(); }
     else { R.loop = R.loop === k ? '' : k; ui(); if (R.on && R.eng === 'claude') start(R.i); else if (!R.on && R.loop) start(R.i); }
     return true;
