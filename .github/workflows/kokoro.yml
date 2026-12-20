@@ -1,0 +1,102 @@
+name: Kokoro Mandarin
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/kokoro.yml']
+permissions:
+  contents: read
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0,1,2,3,4,5,6,7]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Prepare missing stories
+        run: |
+          mkdir out
+          node <<'JS'
+          const fs=require('fs');global.window=global;
+          require('./audio/index.js');
+          for(const [,p] of fs.readFileSync('index.html','utf8').matchAll(/src="(data\/(?:hsk|more)[^"]+\.js)"/g)) require('./'+p);
+          const jobs=[];
+          for(const {id,text} of window.STORIES){
+            if(!/^[a-z0-9_-]+$/i.test(id))throw Error(id);
+            const lines=text.replace(/\[([^\]|]+)(?:\|[^\]]+)?\]/g,'$1').split(/(?<=[。！？!?])|\n+/).flatMap(x=>x.match(/.{1,65}/gu)||[]).map(x=>[x,x.replace(/[^㐀-鿿A-Za-z0-9]/g,'')]).filter(x=>x[1]);
+            let h=2166136261;for(const c of lines.map(x=>x[1]).join(''))h=Math.imul(h^c.charCodeAt(0),16777619);
+            for(const v of ['CN-f','CN-m'])if(!HK_AUDIO.voices[v].stories.includes(id))jobs.push({id,v,lines,h:(h>>>0).toString(16)});
+          }
+          console.log(jobs.length,'missing recordings');fs.writeFileSync('jobs.json',JSON.stringify(jobs));
+          JS
+      - name: Synthesize Mandarin and character timings
+        env:
+          PART: ${{ matrix.part }}
+          HF_HUB_DISABLE_XET: '1'
+        run: |
+          pip install -q torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install -q kokoro==0.9.4 'misaki[zh]>=0.9.4,<1' 'transformers<5' 'huggingface_hub<1' 'soundfile>=0.13.1'
+          python -u <<'PY'
+          import json,os,torch,numpy as np,soundfile as sf
+          from pathlib import Path
+          from kokoro import KPipeline,KModel
+          torch.set_num_threads(2)
+          repo='hexgrad/Kokoro-82M-v1.1-zh'
+          pipe=KPipeline(lang_code='z',repo_id=repo,model=KModel(repo_id=repo).eval())
+          for job in json.load(open('jobs.json'))[int(os.environ['PART'])::8]:
+              v,key=job['v'],job['id']
+              print(v,key)
+              voice='zf_001' if v=='CN-f' else 'zm_010'
+              chunks=[]; times=[]; n=0
+              for line,chars in job['lines']:
+                  a=np.concatenate([r.audio.cpu().numpy().flatten() for r in pipe(line,voice=voice,speed=1)])
+                  assert len(a)>0 and np.isfinite(a).all()
+                  times.extend(round((n+i*len(a)/len(chars))/24000,3) for i in range(len(chars)))
+                  chunks.extend([a,np.zeros(3600,dtype='float32')]); n+=len(a)+3600
+              path=Path('out')/v;path.mkdir(exist_ok=True)
+              sf.write(path/(key+'.mp3'),np.concatenate(chunks),24000,compression_level=0.85)
+              (path/(key+'.json')).write_text(json.dumps(dict(h=job['h'],c=times,d=round(n/24000,3))))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voice-${{ matrix.part }}
+          path: out/
+          retention-days: 3
+  publish:
+    needs: record
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: voice-*
+          merge-multiple: true
+          path: generated
+      - name: Add recordings and update both indexes
+        run: |
+          python <<'PY'
+          import json,shutil
+          from pathlib import Path
+          idx=Path('audio/index.js'); prefix,raw=idx.read_text().split(' = ',1); data=json.loads(raw.strip().rstrip(';'))
+          for voice in ['CN-f','CN-m']:
+              dest=Path('audio')/voice;meta=dest/'stories.json';stories=json.loads(meta.read_text())
+              for p in sorted((Path('generated')/voice).glob('*.json')):
+                  mp3=p.with_suffix('.mp3');assert mp3.stat().st_size>1000 and not (dest/mp3.name).exists()
+                  stories[p.stem]=json.loads(p.read_text());shutil.copy(mp3,dest)
+                  data['voices'][voice]['stories'].append(p.stem)
+              meta.write_text(json.dumps(stories,separators=(',',':')))
+          idx.write_text(prefix+' = '+json.dumps(data)+';\n')
+          PY
+          git add audio
+          git diff --cached --quiet && exit 0
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Add missing Kokoro Mandarin narrations and timings'
+          git push origin HEAD:main
