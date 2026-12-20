@@ -24,7 +24,7 @@ jobs:
         run: |
           mkdir out
           node <<'JS'
-          const fs=require('fs');global.window=global;
+          const fs=require('fs');global.window=global;require('./data/rows.js');
           require('./audio/index.js');
           for(const [,p] of fs.readFileSync('index.html','utf8').matchAll(/src="(data\/(?:hsk|more)[^"]+\.js)"/g)) require('./'+p);
           const jobs=[];
