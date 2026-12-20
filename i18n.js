@@ -13,6 +13,8 @@ const EN = {
 'قصص خيالية، كلمات حقيقية. محتوى أصلي: الجمل والقصص مكتوبة خصيصاً للموقع.': 'Fantastical stories, real words. Every sentence and story was written for this site.',
 'تقدّمك وكلماتك الخاصة محفوظة في هذا المتصفح فقط. القصص المرسلة والتعليقات تُحفظ في الموقع ويراها المشرف.': 'Your progress, your own words and your notes are saved in this browser only. Stories you send and comments are saved on the site, where the admin can see them.',
 'تقدّمك وكلماتك الخاصة وتلوينك وملاحظاتك محفوظة في هذا المتصفح فقط. القصص المرسلة والتعليقات تُحفظ في الموقع ويراها المشرف.': 'Your progress, own words, highlights and notes are saved in this browser only. Stories you send and comments are saved on the site, where the admin can see them.',
+'تواصل معي على تيليجرام': 'Message me on Telegram', 'احجز مع معلّم على Preply': 'Book a tutor on Preply', 'خصم 70٪ على أول درس عبر رابط الإحالة': '70% off your first lesson with this referral link',
+'قصة قصيرة جديدة، كلمة اليوم مع نطقها، وتحدٍّ أسبوعي لكل مستوى.': 'A new short story, a word of the day with audio, and a weekly challenge for each level.',
 'قناة تليجرام': 'Telegram channel', 'قصة جديدة وتحدٍّ يومي للكلمات.': 'A new story and a daily word challenge.', 'انضم إلى القناة': 'Join the channel', 'رابط القناة قريباً': 'Channel link coming soon',
 'قناتنا على تليجرام': 'Our Telegram channel', 'قصة قصيرة جديدة، كلمة اليوم مع نطقها، وتحدٍّ أسبوعي لكل مستوى. ويمكنك حجز جلسة مع مختص من هناك.': 'A new short story, a word of the day with its pronunciation, and a weekly challenge for each level. You can also book a session with a specialist there.',
 // الرئيسية

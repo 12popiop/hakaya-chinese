@@ -1,8 +1,9 @@
 {
 /* ================= إعدادات ================= */
 const CONFIG = {
-  telegram: '',   // ضع رابط القناة هنا، مثل: https://t.me/your_channel
-  booking: '',    // رابط الحجز مع المختص (تليجرام أو Cal.com)
+  telegram: 'https://t.me/+lnBWOcESq6s2MTFk',
+  contact: 'https://t.me/ABDUL_ALI9',
+  booking: 'https://preply.com/en/?pref=MjY2OTEyMjk=&id=1781488118.918818&ep=a1',
   donate: ''      // رابط صفحة التبرّع، يبدأ بـ https://
 };
 const LEVELS = [
@@ -1301,13 +1302,15 @@ function refreshMarks() {
 const stLabel = s => s === 'k' ? 'أعرفها' : s === 'n' ? 'في الدفتر' : s === 'l' ? 'تعلّمتها' : '';
 const lvTag = k => k === 'ME' ? '<span class="lt" style="background:var(--teal);font-family:inherit">كلمتي</span>' : `<span class="lt" style="background:${lvC(k)}">${k}</span>`;
 function tgBlock(big) {
-  const has = !!CONFIG.telegram;
-  const btn = has ? `<a class="btn ${big ? 'dark' : 'pri'}" href="${esc(CONFIG.telegram)}" target="_blank" rel="noopener">انضم إلى القناة</a>` : `<button class="btn ${big ? 'dark' : 'pri'}" disabled>رابط القناة قريباً</button>`;
-  if (!big) return `<p><b>قناة تليجرام</b><br>قصة جديدة وتحدٍّ يومي للكلمات.</p>${btn}`;
+  const channel = `<a class="btn ${big ? 'dark' : 'pri'}" href="${esc(CONFIG.telegram)}" target="_blank" rel="noopener noreferrer">انضم إلى القناة</a>`;
+  const contact = `<a href="${esc(CONFIG.contact)}" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:4px"><span>تواصل معي على تيليجرام</span> <bdi dir="ltr">@ABDUL_ALI9</bdi></a>`;
+  const lesson = `<a class="btn ${big ? 'dark' : 'pri'}" href="${esc(CONFIG.booking)}" target="_blank" rel="noopener noreferrer sponsored">احجز مع معلّم على Preply</a>`;
+  const offer = '<small>خصم 70٪ على أول درس عبر رابط الإحالة</small>';
+  if (!big) return `<div style="display:grid;justify-items:start;gap:10px"><b>قناة تليجرام</b>${channel}${contact}${lesson}${offer}</div>`;
   return `<section class="band tg"><div class="wrap">
     <svg viewBox="0 0 48 48" width="64" height="64" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="#1d1400"/><path d="M11 23.5l22-8.6c1-.4 1.9.3 1.6 1.8l-3.7 17.6c-.3 1.3-1.1 1.6-2.2 1l-6-4.4-2.9 2.8c-.3.3-.6.6-1.2.6l.4-6.1 11.1-10c.5-.4-.1-.7-.7-.3L15.6 26.6l-5.9-1.8c-1.3-.4-1.3-1.3.3-1.3z" fill="#ffb31a"/></svg>
-    <div><h2 style="margin:0">قناتنا على تليجرام</h2><p>قصة قصيرة جديدة، كلمة اليوم مع نطقها، وتحدٍّ أسبوعي لكل مستوى. ويمكنك حجز جلسة مع مختص من هناك.</p></div>
-    ${btn}</div></section>`;
+    <div><h2 style="margin:0">قناتنا على تليجرام</h2><p>قصة قصيرة جديدة، كلمة اليوم مع نطقها، وتحدٍّ أسبوعي لكل مستوى.</p>${contact}</div>
+    <div style="display:grid;gap:8px;text-align:center">${channel}${lesson}${offer}</div></div></section>`;
 }
 
 /* ================= بطاقة الكلمة ================= */
