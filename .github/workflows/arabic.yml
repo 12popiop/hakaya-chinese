@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        part: [0,1,2,3,4,5,6,7]
+        part: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -28,37 +28,42 @@ jobs:
           const stories=STORIES.map(({id,text})=>[id,text.trim().split(/\n\s*\n/).map(p=>p.replace(/\[([^\]|]+)(?:\|[^\]]+)?\]/g,'$1'))]);
           fs.writeFileSync('source.json',JSON.stringify(stories));
           JS
-      - name: Translate Chinese to Arabic with M2M100
+      - name: Translate paragraphs with HY-MT
         env:
           PART: ${{ matrix.part }}
-          HF_HUB_DISABLE_XET: '1'
         run: |
-          pip install -q torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
-          pip install -q transformers==4.51.3 sentencepiece ctranslate2==4.6.0 'huggingface_hub<1' sacremoses
+          set -eo pipefail
+          curl -fsSL --retry 3 https://api.github.com/repos/ggml-org/llama.cpp/releases/latest | jq -r '.assets[].browser_download_url' | grep -E 'bin-ubuntu-x64.tar.gz$' > release.txt
+          curl -fsSL --retry 3 "$(head -1 release.txt)" -o llama.tar.gz
+          mkdir llama && tar -xf llama.tar.gz --strip-components=1 -C llama
+          export LD_LIBRARY_PATH=$PWD/llama
+          llama/llama-server -hf tencent/HY-MT1.5-1.8B-GGUF:Q4_K_M -t 4 -c 8192 -np 4 --host 127.0.0.1 --port 8133 > server.log 2>&1 &
+          pid=$!
+          for i in {1..180}; do
+            if curl -fs http://127.0.0.1:8133/health; then break; fi
+            kill -0 "$pid" || { tail -30 server.log; exit 1; }
+            sleep 2
+          done
           python -u <<'PY'
-          import os,json,re,ctranslate2 as ct
-          from transformers import M2M100Tokenizer
-          model='facebook/m2m100_418M'
-          tok=M2M100Tokenizer.from_pretrained(model,src_lang='zh')
-          ct.converters.TransformersConverter(model).convert('mt',quantization='int8')
-          engine=ct.Translator('mt',compute_type='int8',intra_threads=4)
-          part=int(os.environ['PART']); result={}; inputs=[]; slots=[]
-          for key,paras in json.load(open('source.json'))[part::8]:
+          import os,json,re,urllib.request,concurrent.futures
+          part=int(os.environ['PART']); result={}; inputs=[]
+          for key,paras in json.load(open('source.json'))[part::16]:
               result[key]=['']*len(paras)
-              for i,p in enumerate(paras):
-                  for line in re.findall(r'.{1,90}(?:[。！？][”」]?|$)|.{1,90}',p.replace('\n',' ')):
-                      if not line.strip():continue
-                      inputs.append(tok.convert_ids_to_tokens(tok.encode(line)))
-                      slots.append((key,i))
-          print(len(inputs),'segments')
-          for start in range(0,len(inputs),32):
-              batch=inputs[start:start+32]
-              rows=engine.translate_batch(batch,target_prefix=[['__ar__'] for _ in batch],beam_size=3,max_decoding_length=190,no_repeat_ngram_size=4)
-              for n,row in enumerate(rows):
-                  key,i=slots[start+n]
-                  ar=tok.decode(tok.convert_tokens_to_ids(row.hypotheses[0]),skip_special_tokens=True).strip()
-                  result[key][i]=(result[key][i]+' '+ar).strip()
-              print(start,ar)
+              for i,p in enumerate(paras): inputs.append((key,i,p))
+          def translate(item):
+              key,i,p=item
+              prompt='<｜hy_begin▁of▁sentence｜><｜hy_User｜>将以下文本翻译为阿拉伯语，注意只需要输出翻译后的结果，不要额外解释：\n\n'+p+'<｜hy_Assistant｜>'
+              for temp in [0.3,0.7]:
+                  body=dict(prompt=prompt,n_predict=min(900,90+len(p)*4),temperature=temp,top_k=20,top_p=0.6,repeat_penalty=1.05,stop=['<｜hy_'])
+                  req=urllib.request.Request('http://127.0.0.1:8133/completion',json.dumps(body).encode(),{'Content-Type':'application/json'})
+                  ar=json.load(urllib.request.urlopen(req,timeout=600))['content'].strip()
+                  if re.search('[ء-ي]',ar) and not re.search('[㐀-鿿]',ar):break
+              result[key][i]=ar
+              return key,i,ar
+          print(len(inputs),'paragraphs')
+          with concurrent.futures.ThreadPoolExecutor(4) as pool:
+              for n,row in enumerate(pool.map(translate,inputs)):
+                  if n%10==0: print(n,*row)
           with open(f'part-{part}.json','w') as f:json.dump(result,f,ensure_ascii=False)
           PY
       - uses: actions/upload-artifact@v4
@@ -83,12 +88,13 @@ jobs:
           python <<'PY'
           import json
           data={}
-          for i in range(8):data.update(json.load(open(f'part-{i}.json')))
+          for i in range(16):data.update(json.load(open(f'part-{i}.json')))
           assert len(data)==232
           print(len(data),sum(map(len,data.values())))
-          with open('data/arabic.json','w') as f:json.dump(data,f,ensure_ascii=False,indent=1)
+          with open('data/parallel-ar.json','w') as f:json.dump(data,f,ensure_ascii=False,indent=1)
           PY
-          git add data/arabic.json
+          git add data/parallel-ar.json
           git diff --cached --quiet && exit 0
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Add Arabic machine translations aligned with story paragraphs'
+          git pull --rebase origin main
           git push origin HEAD:main
