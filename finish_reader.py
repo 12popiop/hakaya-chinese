@@ -17,7 +17,7 @@ def edit(u):
     paras=list(dict.fromkeys(p.strip() for p in u['paras'] if only(p)))
     story=''.join(paras)
     # A short contextual reading supplement for words the initial story missed.
-    missing=[w for w,*_ in u['words'] if w not in story]
+    missing=[w for w,*_ in u['words'] if not any(w in p for p in paras)]
     u['mainCount']=len(paras)
     for start in range(0,len(missing),4):
         block=missing[start:start+4]
