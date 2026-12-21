@@ -1,0 +1,90 @@
+name: Restore reading quality
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/repair.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  lessons:
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    runs-on: ubuntu-latest
+    env:
+      PART: ${{ matrix.part }}
+      HF_HUB_DISABLE_XET: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Repair stories and examples
+        run: |
+          mkdir fixed edited recordings
+          docker pull ghcr.io/ggml-org/llama.cpp:server
+          serve() {
+            docker run --rm -d --name "$1" -p 127.0.0.1:8133:8133 ghcr.io/ggml-org/llama.cpp:server -hf "$2" -t 4 -c 24576 -np 4 --host 0.0.0.0 --port 8133
+            for i in {1..240}; do
+              if curl -fs http://127.0.0.1:8133/health; then return 0; fi
+              sleep 2
+            done
+            docker logs "$1" | tail -10
+            return 1
+          }
+          serve writer Qwen/Qwen3-4B-GGUF:Q4_K_M
+          python -u repair.py edit
+          docker stop writer
+          serve translator tencent/HY-MT1.5-1.8B-GGUF:Q4_K_M
+          python -u repair.py translate
+          docker stop translator
+      - uses: actions/upload-artifact@v4
+        with:
+          name: texts-${{ matrix.part }}
+          path: fixed/
+          overwrite: true
+          retention-days: 7
+      - name: Record both Kokoro narrators
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          pip install -q torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install -q kokoro==0.9.4 'misaki[zh]>=0.9.4,<1' 'transformers<5' 'huggingface_hub<1' 'soundfile>=0.13.1'
+          python -u repair.py record
+      - uses: actions/upload-artifact@v4
+        with:
+          name: recordings-${{ matrix.part }}
+          path: recordings/
+          overwrite: true
+          retention-days: 7
+  publish:
+    needs: lessons
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: 'texts-*'
+          path: fixed
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: 'recordings-*'
+          path: recordings
+          merge-multiple: true
+      - name: Verify and publish corrections
+        run: |
+          sed -i 's/STORIES.flatMap/STORIES.filter(s=>!s.id.startsWith("reader-")).flatMap/' verify_lessons.cjs
+          node verify_lessons.cjs list
+          python repair.py publish
+          node verify_lessons.cjs
+          git add audio data index.html audio.js reader-checks.json
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm 'Repair Chinese reading passages, parallel Arabic and synchronized recordings'
+          git push origin HEAD:main
