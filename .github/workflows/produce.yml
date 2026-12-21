@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [0,3,1,6,7,8,10,11,12,13,2,4,5,9,14,15]
+        part: [14,10,7,0,1,2,3,4,5,6,8,9,11,12,13,15]
     runs-on: ubuntu-latest
     env:
       PART: ${{ matrix.part }}
@@ -28,16 +28,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          jobs=(156485180218 156485180112 156485180189 156485180156 156485180087 156485180364 156485180181 156485180344 156485179834 156485180303 156485180076 156485180383 156485180091 156485180172 156485180084 156485180323)
+          jobs=(156489541139 156489541195 156489541052 156489541219 156489541105 156489541097 156489541178 156489541070 156489541185 156489541026 156489540798 156489541122 156489541024 156489540975 156489541049 156489541348)
           for attempt in {1..120}; do
             status=$(gh api "repos/$GITHUB_REPOSITORY/actions/jobs/${jobs[$PART]}" --jq .status || true)
             if [ "$status" = completed ]; then break; fi
             sleep 60
           done
           mkdir translated recordings edited
-          if gh run download 50712253621 -n "texts-$PART" -D translated; then
+          if gh run download 50713621555 -n "texts-$PART" -D translated; then
             echo 'TEXTS=yes' >> "$GITHUB_ENV"
-            if gh run download 50712253621 -n "recordings-$PART" -D recordings; then echo 'AUDIO=yes' >> "$GITHUB_ENV"; fi
+            if gh run download 50713621555 -n "recordings-$PART" -D recordings; then echo 'AUDIO=yes' >> "$GITHUB_ENV"; fi
           fi
           gh run download 50699501893 -n "draft-$PART" -D drafts
       - name: Complete examples and translations
