@@ -13,6 +13,7 @@
 .translation-tools button{border:1px solid var(--line);color:var(--ink);background:var(--card)}
 .translation-tools button[aria-expanded=true]{color:white;background:var(--teal)}
 .translation-tools button:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
+#story>.supplement-title{grid-column:1/-1;font:700 19px/1.6 Tahoma,sans-serif;letter-spacing:normal;margin:1.5em 0 .6em;border-top:1px solid;padding-top:1em}
 #story:not(.paired)>.parallel-ar{display:none}
 #story.paired{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:0 26px}
 #story.paired>p{margin:0 0 8px;min-width:0}
@@ -116,6 +117,22 @@
 <script src="data/more-27.js"></script>
 <script src="data/more-28.js"></script>
 <script src="data/more-29.js"></script>
+<script src="data/more-30.js"></script>
+<script src="data/more-31.js"></script>
+<script src="data/more-32.js"></script>
+<script src="data/more-33.js"></script>
+<script src="data/more-34.js"></script>
+<script src="data/more-35.js"></script>
+<script src="data/more-36.js"></script>
+<script src="data/more-37.js"></script>
+<script src="data/more-38.js"></script>
+<script src="data/more-39.js"></script>
+<script src="data/more-40.js"></script>
+<script src="data/more-41.js"></script>
+<script src="data/more-42.js"></script>
+<script src="data/more-43.js"></script>
+<script src="data/more-44.js"></script>
+<script src="advanced-scenes.js"></script>
 <script src="data/articles.js"></script>
 <script src="data/videos.js"></script>
 <script src="data/articles-en.js"></script>
@@ -124,8 +141,8 @@
 <script src="marks.js"></script>
 <script src="extras.js"></script>
 <script src="plus.js"></script>
-<script src="audio/index.js"></script>
-<script src="audio.js"></script>
+<script src="audio/index.js?v=reader1"></script>
+<script src="audio.js?v=reader1"></script>
 <script src="skills.js"></script>
 <script src="app.js"></script>
 <script>
@@ -177,7 +194,7 @@
   const key = 'hakaya.zh.parallelArabic';
   let visible = true, request;
   try { visible = localStorage.getItem(key) !== 'off'; } catch {}
-  const translations = () => request ||= fetch('data/parallel-ar.json').then(r => {
+  const translations = () => request ||= fetch('data/parallel-ar.json?v=reader1').then(r => {
     if (!r.ok) throw Error(r.status);
     return r.json();
   }).catch(error => { request = null; throw error; });
@@ -187,6 +204,14 @@
     story.dataset.paired = '1';
     const id = location.hash.slice(7);
     const paragraphs = [...story.querySelectorAll(':scope > p')];
+    const lesson = window.STORIES.find(s=>s.id===id);
+    if(lesson?.mainCount && paragraphs[lesson.mainCount]){
+      const heading=document.createElement('div');
+      heading.className='supplement-title';
+      heading.dir='auto';
+      heading.textContent=document.documentElement.lang==='en'?'Additional examples from the story':'أمثلة إضافية من عالم القصة';
+      paragraphs[lesson.mainCount].before(heading);
+    }
     const bar = document.createElement('div');
     bar.className = 'translation-tools';
     bar.dataset.raw = '';
