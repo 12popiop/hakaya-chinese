@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [0,1,3,6,7,8,10,11,12,13,2,4,5,9,14,15]
+        part: [0,3,1,6,7,8,10,11,12,13,2,4,5,9,14,15]
     runs-on: ubuntu-latest
     env:
       PART: ${{ matrix.part }}
@@ -24,44 +24,52 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Load completed draft batch
+      - name: Recover successful work or load draft
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          jobs=(156485180218 156485180112 156485180189 156485180156 156485180087 156485180364 156485180181 156485180344 156485179834 156485180303 156485180076 156485180383 156485180091 156485180172 156485180084 156485180323)
           for attempt in {1..120}; do
-            if gh run download 50699501893 -n "draft-$PART" -D drafts; then break; fi
+            status=$(gh api "repos/$GITHUB_REPOSITORY/actions/jobs/${jobs[$PART]}" --jq .status || true)
+            if [ "$status" = completed ]; then break; fi
             sleep 60
           done
-          test -d drafts
-          mkdir edited translated recordings
-      - name: Complete contextual examples and Arabic parallels
+          mkdir translated recordings edited
+          if gh run download 50712253621 -n "texts-$PART" -D translated; then
+            echo 'TEXTS=yes' >> "$GITHUB_ENV"
+            if gh run download 50712253621 -n "recordings-$PART" -D recordings; then echo 'AUDIO=yes' >> "$GITHUB_ENV"; fi
+          fi
+          gh run download 50699501893 -n "draft-$PART" -D drafts
+      - name: Complete examples and translations
+        if: env.TEXTS != 'yes'
         run: |
-          set -e
           pip install -q jieba
           docker pull ghcr.io/ggml-org/llama.cpp:server
           serve() {
-            docker run --rm -d --name reader -p 127.0.0.1:8133:8133 ghcr.io/ggml-org/llama.cpp:server -hf "$1" -t 4 -c 24576 -np 4 --host 0.0.0.0 --port 8133
+            docker run --rm -d --name "$1" -p 127.0.0.1:8133:8133 ghcr.io/ggml-org/llama.cpp:server -hf "$2" -t 4 -c 24576 -np 4 --host 0.0.0.0 --port 8133
             for i in {1..240}; do
               if curl -fs http://127.0.0.1:8133/health; then return 0; fi
               sleep 2
             done
-            docker logs reader | tail -10
+            docker logs "$1" | tail -10
             return 1
           }
-          serve Qwen/Qwen3-4B-GGUF:Q4_K_M
+          serve writer Qwen/Qwen3-4B-GGUF:Q4_K_M
           python -u finish_reader.py edit
-          docker stop reader
+          docker stop writer
           mv drafts originals && mv edited drafts
-          serve tencent/HY-MT1.5-1.8B-GGUF:Q4_K_M
+          serve translator tencent/HY-MT1.5-1.8B-GGUF:Q4_K_M
           python -u finish_reader.py translate
-          docker stop reader
+          docker stop translator
       - uses: actions/upload-artifact@v4
         with:
           name: texts-${{ matrix.part }}
           path: translated/
           retention-days: 7
       - name: Record both Kokoro narrators
+        if: env.AUDIO != 'yes'
         run: |
+          if [ "$TEXTS" = yes ]; then mv drafts originals; cp -r translated drafts; fi
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg
           pip install -q torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
@@ -71,4 +79,4 @@ jobs:
         with:
           name: recordings-${{ matrix.part }}
           path: recordings/
-          retention-days: 3
+          retention-days: 7
