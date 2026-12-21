@@ -141,8 +141,8 @@
 <script src="marks.js"></script>
 <script src="extras.js"></script>
 <script src="plus.js"></script>
-<script src="audio/index.js?v=reader1"></script>
-<script src="audio.js?v=reader1"></script>
+<script src="audio/index.js?v=reader2"></script>
+<script src="audio.js?v=reader2"></script>
 <script src="skills.js"></script>
 <script src="app.js"></script>
 <script>
@@ -194,7 +194,7 @@
   const key = 'hakaya.zh.parallelArabic';
   let visible = true, request;
   try { visible = localStorage.getItem(key) !== 'off'; } catch {}
-  const translations = () => request ||= fetch('data/parallel-ar.json?v=reader1').then(r => {
+  const translations = () => request ||= fetch('data/parallel-ar.json?v=reader2').then(r => {
     if (!r.ok) throw Error(r.status);
     return r.json();
   }).catch(error => { request = null; throw error; });
@@ -209,7 +209,7 @@
       const heading=document.createElement('div');
       heading.className='supplement-title';
       heading.dir='auto';
-      heading.textContent=document.documentElement.lang==='en'?'Additional examples from the story':'أمثلة إضافية من عالم القصة';
+      heading.textContent=document.documentElement.lang==='en'?'Additional vocabulary examples':'أمثلة إضافية للمفردات';
       paragraphs[lesson.mainCount].before(heading);
     }
     const bar = document.createElement('div');

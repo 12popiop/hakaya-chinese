@@ -271,7 +271,7 @@ function fileFor() {
 }
 async function fPlay() {
   const tok = R.tok, v = fileFor(), base = `audio/${v}/${R.id}`, fail = () => { if (tok !== R.tok) return; bad.add(v + R.id); Q = null; start(R.i); };
-  const all = await meta(`audio/${v}/stories.json?v=reader1`), m = all && all[R.id]; if (tok !== R.tok) return;
+  const all = await meta(`audio/${v}/stories.json?v=reader2`), m = all && all[R.id]; if (tok !== R.tok) return;
   // التوقيت محفوظ لكل حرف، لأن تقسيم الكلمات يختلف بين المتصفحات. والتسجيل القديم الذي لا يطابق نص القصة الحالي لا يُستخدم
   if (!m || m.h !== hash(R.sents.map(s => s.words.map(w => w.s).join('')).join(''))) return fail();
   let src; try { src = await blob(`${base}.${FILES.voices[v].ext || 'mp3'}`); } catch (e) { return fail(); }
