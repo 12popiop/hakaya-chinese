@@ -1,0 +1,59 @@
+name: Advanced reader drafts
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/reader.yml']
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          pip install -q torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install -q sentence-transformers==3.4.1 transformers==4.51.3 'huggingface_hub<1'
+          HF_HUB_DISABLE_XET=1 OPENBLAS_NUM_THREADS=1 python build_reader.py plan
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reader-plan
+          path: plan.json
+  compose:
+    needs: plan
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: reader-plan
+      - name: Compose graded reading material
+        env:
+          PART: ${{ matrix.part }}
+        run: |
+          docker pull ghcr.io/ggml-org/llama.cpp:server
+          docker run --rm -p 127.0.0.1:8133:8133 ghcr.io/ggml-org/llama.cpp:server -hf Qwen/Qwen3-4B-GGUF:Q4_K_M -t 4 -c 24576 -np 4 --host 0.0.0.0 --port 8133 > server.log 2>&1 &
+          pid=$!
+          for i in {1..240}; do
+            if curl -fs http://127.0.0.1:8133/health; then break; fi
+            kill -0 "$pid" || { tail -30 server.log; exit 1; }
+            sleep 2
+          done
+          python -u build_reader.py write || { tail -30 server.log; exit 1; }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: draft-${{ matrix.part }}
+          path: out/
+          retention-days: 7
