@@ -1,0 +1,53 @@
+name: Verify and publish advanced stories
+on:
+  push:
+    paths: ['.github/workflows/release.yml']
+  workflow_dispatch:
+  workflow_run:
+    workflows: ['Advanced lesson production']
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.id == 50712253621 && github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Validate current catalog
+        run: |
+          pip install pypinyin
+          node verify_lessons.cjs list
+          python enable_reader.py
+          node --check audio.js
+          node --check advanced-scenes.js
+          du -sh audio
+          python -c "from finish_reader import *;print(len(read('existing.json')),len(read('data/parallel-ar.json')),len(read('audio/CN-m/stories.json')))"
+      - uses: actions/download-artifact@v4
+        if: github.event_name != 'push'
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50712253621
+          pattern: 'texts-*'
+          merge-multiple: true
+          path: translated
+      - uses: actions/download-artifact@v4
+        if: github.event_name != 'push'
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50712253621
+          pattern: 'recordings-*'
+          merge-multiple: true
+          path: recordings
+      - name: Check and publish all lessons together
+        if: github.event_name != 'push'
+        run: |
+          python assemble_reader.py
+          node verify_lessons.cjs
+          git add audio data index.html audio.js reader-checks.json
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm 'Publish 233 advanced Chinese stories with paired Arabic and two Kokoro voices'
+          git push origin HEAD:main
