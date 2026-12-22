@@ -128,6 +128,8 @@
 <script src="data/more-53.js"></script>
 <script src="data/more-54.js"></script>
 <script src="data/more-55.js"></script>
+<script src="data/more-56.js"></script>
+<script src="data/more-57.js"></script>
 <!-- Hidden for review: data/more-30.js to data/more-44.js (233 stories). The files are kept; add their script tags back here to show them. -->
 <script src="advanced-scenes.js"></script>
 <script src="data/articles.js"></script>
@@ -191,7 +193,7 @@
   const key = 'hakaya.zh.parallelArabic';
   let visible = true, request;
   try { visible = localStorage.getItem(key) !== 'off'; } catch {}
-  const translations = () => request ||= fetch('data/parallel-ar.json?v=h55').then(r => {
+  const translations = () => request ||= fetch('data/parallel-ar.json?v=h57').then(r => {
     if (!r.ok) throw Error(r.status);
     return r.json();
   }).catch(error => { request = null; throw error; });
