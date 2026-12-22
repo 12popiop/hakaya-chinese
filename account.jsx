@@ -11,14 +11,16 @@ function local(){
 export default function Account(){
  const [db,setDb]=useState(),[email,setEmail]=useState(''),[user,setUser]=useState(),[row,setRow]=useState(),[msg,setMsg]=useState(''),[busy,setBusy]=useState(false)
  useEffect(()=>{
- const client=createClient('https://rrjavfeopqbuinbgwoka.supabase.co','sb_publishable_2AVBg4WoOm1g4pilIhHh0Q_SJIVqtQb',{auth:{persistSession:false}})
+ const params=new URLSearchParams(location.hash.slice(1))
+ if(params.has('error_description')){setMsg('رابط الدخول غير صالح أو انتهت مدته. اطلب رابطًا جديدًا واستخدم آخر رسالة فقط.');history.replaceState(null,'',location.pathname)}
+ const client=createClient('https://rrjavfeopqbuinbgwoka.supabase.co','sb_publishable_2AVBg4WoOm1g4pilIhHh0Q_SJIVqtQb',{auth:{persistSession:true,storage:window.sessionStorage,detectSessionInUrl:true}})
  setDb(client)
- const {data}=client.auth.onAuthStateChange((event,s)=>{setUser(s?.user);if(!s)setRow(undefined)})
+ const {data}=client.auth.onAuthStateChange((event,s)=>{setUser(s?.user);if(s?.user)setMsg("");if(!s)setRow(undefined)})
  return ()=>data.subscription.unsubscribe()
  },[])
  async function run(fn){
  setBusy(true);setMsg('')
- try{await fn()}catch(e){setMsg(e.message||'تعذر الاتصال. حاول مجددًا')}finally{setBusy(false)}
+ try{await fn()}catch(e){setMsg(e.status===429?'وصلت الخدمة إلى حد الإرسال. انتظر قبل المحاولة مجددًا.':/not authorized|not allowed|authorized addresses/i.test(e.message)?'إرسال الروابط محدود حاليًا بعناوين فريق الموقع. يمكنك متابعة الدراسة دون تسجيل.':e.message||'تعذر الاتصال. حاول مجددًا')}finally{setBusy(false)}
  }
  function checked(r){if(r.error)throw r.error;return r.data}
  const table=()=>db.from('hakaya_progress')
@@ -44,10 +46,10 @@ export default function Account(){
  return <main dir="rtl" lang="ar">
  <Head><title>حسابي | حكايا الصينية</title></Head>
  <style>{'body{background:#fbf6ec;color:#173f39;font:18px/1.8 Tahoma,Arial;margin:0}main{max-width:560px;margin:5vh auto;padding:24px}section{border-top:2px solid #d9c6a3;margin-top:24px;padding-top:16px}button,input{font:inherit;border-radius:12px;padding:10px 16px;margin:5px 0 5px 8px;border:1px solid #236055}input{box-sizing:border-box;width:100%}button{background:#174d45;color:white;cursor:pointer}button:disabled{opacity:.55}a{color:#884024}small{display:block}'} </style>
- <a href="/">حكايا 中文 · الرئيسية</a><h1>نسخة من تقدّمك</h1>
- <p>الدخول اختياري. تبقى بياناتك على جهازك حتى تختار حفظ نسخة من تقدمك ودفترك وكتاباتك وملاحظاتك في حسابك على Supabase في ألمانيا. لا توجد مزامنة تلقائية. تنتهي جلسة هذه الصفحة عند تحديثها أو مغادرتها.</p>
- {!user?<form onSubmit={e=>{e.preventDefault();run(async()=>{checked(await db.auth.signInWithOtp({email:email.trim()}));setMsg('افتح رابط الدخول في بريدك. تحقق أيضًا من البريد غير المرغوب فيه.')})}}>
- <label>البريد الإلكتروني<input dir="ltr" type="email" required value={email} onChange={e=>setEmail(e.target.value)}/></label>
+ <a href="/">حكايا 中文 · الرئيسية</a><h1>{user?"حسابي":"تسجيل الدخول"}</h1>
+ <p>{user?'تُحفظ النسخة السحابية يدويًا.':'تقدر تتعلم دون حساب، أو تدخل لحفظ نسخة من تقدّمك.'}</p>
+ {!user?<form onSubmit={e=>{e.preventDefault();run(async()=>{checked(await db.auth.signInWithOtp({email:email.trim(),options:{emailRedirectTo:'https://hakaya-chinese.vercel.app/account/'}}));setMsg('استلمنا طلبك. افتح أحدث رابط في بريدك على جهاز الدراسة. تحقق من البريد المزعج إذا لم تجده.')})}}>
+ <label>البريد الإلكتروني<input dir="ltr" type="email" autoComplete="email" placeholder="name@example.com" required value={email} onChange={e=>setEmail(e.target.value)}/></label>
  <button disabled={!db||busy}>أرسل رابط دخول</button></form>:
  <section><b>{user.email}</b> <button disabled={busy} onClick={()=>run(async()=>{checked(await db.auth.signOut({scope:'local'}));setEmail('')})}>خروج</button>
  <p>احفظ فقط من جهازك الشخصي. تأكد أن التقدم الموجود على الجهاز يخصك.</p>
@@ -55,6 +57,7 @@ export default function Account(){
  {row!==undefined&&<button disabled={busy} onClick={()=>run(save)}>حفظ تقدم هذا الجهاز</button>}
  {row&&<><p>آخر حفظ {new Date(row.saved_at).toLocaleString('ar')}</p><button disabled={busy} onClick={()=>run(download)}>تنزيل للاستعادة</button><button disabled={busy} onClick={()=>run(async()=>{if(confirm('حذف نسختك السحابية فقط؟')){checked(await table().delete().eq('language','zh').eq('revision',row.revision).select().single());setRow(null);setMsg('حُذفت النسخة السحابية')}})}>حذف النسخة السحابية</button></>}
  </section>}
- <p role="status">{busy?'لحظة من فضلك…':msg}</p>
- <section><a href="/#progress">النسخ والاستعادة على هذا الجهاز</a><small>تستطيع مواصلة التعلّم دون حساب.</small></section></main>
+ <p role="status" style={{fontWeight:700,color:"#81401b"}}>{busy?'لحظة من فضلك…':msg}</p>
+ <small>تبقى الجلسة عند تحديث التبويب وتنتهي عند إغلاقه أو تسجيل الخروج. تُحفظ بياناتك محليًا حتى تختار نسخ تقدّمك ودفترك وكتاباتك وملاحظاتك إلى Supabase في ألمانيا.</small><section><a href="/#progress">النسخ والاستعادة على هذا الجهاز</a><small>تستطيع مواصلة التعلّم دون حساب.</small></section></main>
 }
+

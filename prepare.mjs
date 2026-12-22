@@ -32,7 +32,26 @@ html=html.replace(/<script src="([^"]+)"[^>]*><\/script>/g,(tag,url)=>{
  return emit()+tag.replace('<script ','<script defer ');
 });
 if(group.length||!count||!html.includes('app.js'))throw Error('Unexpected script order');
-html=html.replace('<a class="btn" href="#progress">','<a class="btn" href="/account/">حسابي · Account</a> <a class="btn" href="#progress">');
+// Process Supabase redirects before the reader interprets its hash routes.
+fs.writeFileSync('out/auth-return.js',`(() => {
+ const params=new URLSearchParams(location.hash.slice(1))
+ if((params.has('access_token') && params.has('refresh_token')) || params.has('error_description')){
+   const fragment=location.hash
+   history.replaceState(null,'',location.pathname)
+   location.replace('/account/'+fragment)
+ }
+})()`)
+html=html.replace('<head>','<head><script src="/auth-return.js"></script>')
+ .replace('</style>',`
+ .top nav{min-width:0;overflow-x:auto}
+ .account-link{background:var(--sun,#ffb31a);color:#36210e;display:inline-flex;gap:6px;align-items:center;flex:none;font-size:16px;font-weight:700;padding:7px 13px;border-radius:12px;text-decoration:none}
+ .account-link:focus-visible{outline:3px solid white}
+ .account-link .english,html[lang=en] .account-link .arabic{display:none}
+ html[lang=en] .account-link .english{display:inline}
+ @media(max-width:540px){.top .brand span{display:none}.account-link{padding:6px 9px;font-size:15px}.top{gap:5px;padding-inline:8px}}
+ @media(max-width:365px){.account-link svg{display:none}.top{flex-wrap:wrap}}
+ </style>`)
+ .replace('</nav>',`</nav><a class="account-link" href="/account/"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2"/></svg><span class="arabic">حسابي</span><span class="english">Account</span></a>`)
 fs.writeFileSync('out/index.html',html);
 console.log('Content packs:',count);
 
@@ -98,4 +117,5 @@ const enhanced=player.replace(target,()=>adapter);
 new vm.Script(enhanced);
 fs.writeFileSync('out/audio.js',enhanced);
 fs.writeFileSync('out/index.html',html.replace("connect-src 'self';","connect-src 'self' "+host+";").replace('src="audio.js?v=p1"', 'src="audio.js?v=r2-'+createHash('sha256').update(enhanced).digest('hex').slice(0,12)+'"'));
+
 
