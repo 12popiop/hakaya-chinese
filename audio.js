@@ -271,9 +271,12 @@ function fileFor() {
 }
 async function fPlay() {
   const tok = R.tok, v = fileFor(), base = `audio/${v}/${R.id}`, fail = () => { if (tok !== R.tok) return; bad.add(v + R.id); Q = null; start(R.i); };
-  const all = await meta(`audio/${v}/stories.json?v=reader2`), m = all && all[R.id]; if (tok !== R.tok) return;
+  // توقيت القصة وحدها أولاً، والملف الكامل احتياطاً للتسجيلات الأحدث
+  const want = hash(R.sents.map(s => s.words.map(w => w.s).join('')).join(''));
+  let m = await meta(`audio/${v}/t/${R.id}.json`); if (tok !== R.tok) return;
+  if (!m || m.h !== want) { const all = await meta(`audio/${v}/stories.json?v=reader2`); m = all && all[R.id]; if (tok !== R.tok) return; }
   // التوقيت محفوظ لكل حرف، لأن تقسيم الكلمات يختلف بين المتصفحات. والتسجيل القديم الذي لا يطابق نص القصة الحالي لا يُستخدم
-  if (!m || m.h !== hash(R.sents.map(s => s.words.map(w => w.s).join('')).join(''))) return fail();
+  if (!m || m.h !== want) return fail();
   let src; try { src = await blob(`${base}.${FILES.voices[v].ext || 'mp3'}`); } catch (e) { return fail(); }
   if (tok !== R.tok) return;
   let n = 0; R.sents.forEach(s => s.words.forEach(w => { w.t = m.c[n]; n += w.s.length; }));
@@ -343,7 +346,7 @@ function player() {
       <span class="pl-t" id="plT">0:00</span><input type="range" id="plR" min="0" max="1000" value="0" step="1" aria-label="موضع القراءة"><span class="pl-t" id="plD"></span>
     </div>
     <div class="pl-o">
-      <button type="button" class="btn" data-a="normal" dir="ltr" style="background:#09665f;color:white;font-weight:700;grid-column:span 2" aria-label="${S.ui?.lang === 'en' ? 'Reset speed to 1×' : 'إعادة السرعة إلى 1×'}">${S.ui?.lang === 'en' ? 'Normal' : 'عادي'} 1×</button>
+      <button type="button" class="btn" data-a="normal" dir="ltr" style="background:#09665f;color:white;font-weight:700;grid-column:span 2" aria-label="${S.ui?.lang === 'en' ? 'Reset speed to 1×' : 'إعادة السرعة إلى ⁦1×⁩'}">${S.ui?.lang === 'en' ? 'Normal' : 'عادي'} ⁦1×⁩</button>
       <select style="grid-column:span 2;border:2px solid var(--teal)" id="rate" aria-label="السرعة"></select>
       <button type="button" class="btn" style="grid-column:span 2" data-a="v" aria-expanded="false" aria-controls="plV">الصوت</button>
       <select id="pyS" aria-label="إظهار pinyin"><option value="all">pinyin: الكل</option><option value="new">pinyin: الجديدة فقط</option><option value="off">بلا pinyin</option></select>
@@ -357,7 +360,7 @@ function mount(id, lvl) {
   R.id = id; R.lvl = BEST[lvl] ? lvl : 'HSK3'; R.i = 0; R.at = 0; R.cal = 1; R.loop = '';
   weigh(); rates(); panel(); ui(); time();
 }
-function rates() { const r = $('#rate'); if (r) r.innerHTML = RATES.map(x => `<option value="${x}"${x === rate() ? ' selected' : ''}>${S.ui?.lang === 'en' ? 'Speed' : 'السرعة'} ${x}×</option>`).join(''); }
+function rates() { const r = $('#rate'); if (r) r.innerHTML = RATES.map(x => `<option value="${x}"${x === rate() ? ' selected' : ''}>${S.ui?.lang === 'en' ? 'Speed' : 'السرعة'} ⁦${x}×⁩</option>`).join(''); }
 const chips = (n, k, on, list) => `<fieldset><legend>${n}</legend><div class="chips">${list.map(([v, t]) => `<button type="button" data-v="${k}:${v}" class="${v === on ? 'on' : ''}" aria-pressed="${v === on}">${t}</button>`).join('')}</div></fieldset>`;
 function panel() {
   const b = $('#plV'); if (!b) return;

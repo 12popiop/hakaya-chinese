@@ -26,7 +26,7 @@ const EN = {
 'كيف تتعلّم هنا': 'How you learn here', 'اقرأ واستمع': 'Read and listen', 'صوت بريطاني أو أمريكي، وكل كلمة تُضاء لحظة نطقها. تحكّم في السرعة.': 'British or American voice, with each word lit as it is spoken. You set the speed.',
 'المس الكلمة': 'Tap a word', 'المعنى بالعربية، النطق IPA، مثال واقعي، وcollocations مقسّمة حسب النمط.': 'Arabic meaning, IPA, a realistic example, and collocations grouped by pattern.',
 'افرز: أعرفها / لا أعرفها': 'Sort: I know it / I don’t', 'مع سؤال تحقق مفاجئ أحياناً حتى لا تخدع نفسك.': 'With a surprise check question now and then, so you can’t fool yourself.',
-'راجع في دفترك': 'Review in your notebook', 'مراجعة متباعدة: تعود الكلمة قبل أن تنساها، بثمانية أنواع من التمارين.': 'Spaced review: a word comes back before you forget it, in eight kinds of exercise.',
+'راجع في دفترك': 'Review in your notebook', 'مراجعة متباعدة: تعود الكلمة قبل أن تنساها، بتسعة أنواع من التمارين.': 'Spaced review: a word comes back before you forget it, in nine kinds of exercise.',
 'أكثر من قصص': 'More than stories', 'اكتب قصتك': 'Write your story', 'يقرؤها المشرف أولاً، ثم تظهر لكل الطلاب.': 'The admin reads it first, then every student can.', 'ركن المواهب': 'Talent corner', 'تحدٍّ كتابي جديد كل أسبوع، ومكان لأجمل القصص.': 'A new writing challenge every week, and a home for the best stories.',
 'الاستعداد لـ IELTS': 'Prepare for IELTS', 'مقالات لكل مهارة، وصور تصفها، ومصادر رسمية مجانية.': 'An article for each skill, pictures to describe, and free official resources.', 'تعلّم كيف تتعلّم': 'Learn how to learn', 'مقالات قصيرة عن التركيز والحفظ، مع مؤقّت للدراسة.': 'Short articles on focus and memory, with a study timer.', 'فيديوهات تساعدك': 'Videos that help', 'مختارات من يوتيوب للاستماع والنطق وIELTS.': 'YouTube picks for listening, pronunciation and IELTS.',
 '· قرأتها': '· Read', 'الكل': 'All', 'رسم توضيحي للقصة': 'Story illustration', 'كتاب مفتوح تتطاير منه النجوم والكلمات تحت القمر': 'An open book with stars and words flying out under the moon',
@@ -82,7 +82,9 @@ const EN = {
 };
 const PAT = [
 [/^([\d.]+×) · مقترحة$/, '$1 · suggested'],
-[/^الجاهز الآن (\d+) قصة فيها (\d+) كلمة وعبارة، .*$/, 'Ready now: $1 stories with $2 words and phrases, with more on the way. Targets follow the new HSK syllabus: 11,000 words. Levels 7, 8 and 9 share one test.'],
+[/^الجاهز الآن (\d+) قصة فيها (\d+) كلمة وعبارة\. .*$/, 'Ready now: $1 stories with $2 words and phrases. HSK 1 to HSK 6 are complete, and HSK 7–9 is in progress. The whole new HSK syllabus has 11,000 words, and levels 7, 8 and 9 share one test.'],
+[/^القصص: (\d+) · (\d+) كلمة · المستوى مكتمل$/, 'Stories: $1 · $2 words · level complete'],
+[/^اعرض كل القصص \((\d+)\)$/, 'Show all stories ($1)'],
 [/^القصص: (\d+) · (\d+) من ([\d,]+) كلمة جاهزة$/, 'Stories: $1 · $2 of $3 words ready'],
 [/^المخطط لهذا المستوى: ([\d,]+) كلمة وعبارة\.$/, 'Planned for this level: $1 words and phrases.'],
 [/^(.+) · (\d+) كلمة$/, '$1 · $2 words'],
@@ -118,6 +120,8 @@ const PAT = [
 ];
 EN['القصص المميّزة'] = 'Featured stories'; EN['خطتي'] = 'My plan'; EN['مهام كل يوم حسب مستواك ووقتك، مع لوحة لتقدّمك.'] = 'Daily tasks for your level and time, with a view of your progress.'; EN['حلّل كتابتي'] = 'Writing feedback'; EN['اكتب فقرة، واعرف أخطاءك وكيف تصحّحها.'] = 'Write a paragraph, see your mistakes and how to fix them.';
 EN['تقدّمك وكلماتك الخاصة وتلوينك وملاحظاتك وخطتك وكتاباتك محفوظة في هذا المتصفح فقط. القصص المرسلة والتعليقات تُحفظ في الموقع ويراها المشرف.'] = 'Your progress, own words, highlights, notes, plan and texts are saved in this browser only. Stories you send and comments are saved on the site, where the admin can see them.'; EN['كلماتي'] = 'My words'; EN['قارئ'] = 'Reader';
+
+Object.assign(EN, {"تقدّمك وكلماتك الخاصة وتلوينك وملاحظاتك وخطتك محفوظة في هذا المتصفح فقط، ولا نرسلها إلى أي مكان.": "Your progress, your own words, your colours, notes and plan are saved only in this browser. We don’t send them anywhere.", "أبلغ عن خطأ": "Report a problem", "نسخة من تقدّمك": "Copy of your progress", "أبلغ عن خطأ في هذه القصة": "Report a problem in this story", "اعرض المزيد": "Show more", "كل القصص والتدريبات مفتوحة للجميع. أنفع دعم الآن أن تخبرنا بالأخطاء وتشارك الموقع.": "Every story and exercise is open to everyone. The most useful support now is telling us about mistakes and sharing the site.", "أبلغ عن خطأ أو اقترح تحسيناً": "Report a problem or suggest an improvement", "أصوات بشرية للقصص والكلمات، بدل الأصوات المولّدة آلياً.": "Human voices for stories and words, instead of computer-generated ones.", "اقرأ قصة وأخبر صديقاً عنها": "Read a story and tell a friend about it", "تابع تقدّمك بخطة": "Follow your progress with a plan"});
 
 // الصوت
 Object.assign(EN, { "تعذّر تشغيل الصوت في هذا المتصفح. جرّب Chrome أو Edge.": "Audio couldn’t play in this browser. Try Chrome or Edge.",
@@ -175,7 +179,7 @@ Object.assign(EN, {
 'مهارات': 'Skills', 'المهارات الأربع': 'The four skills', 'كلمات القياس': 'Measure words', 'التراكيب': 'Phrases', 'تراكيب شائعة': 'Common phrases', 'التعابير الاصطلاحية': 'Idioms', 'تعبير اصطلاحي': 'idiom', 'النغمات': 'Tones', 'تدريب النغمات': 'Tone training', 'اكتب الحروف': 'Write characters', 'كتابة الحروف': 'Write characters',
 'حكايا الصينية': 'Hikaya Chinese', 'ما قبل المتوسط': 'Pre-intermediate',
 'تعلّم الصينية من قصص لا تُنسى': 'Learn Chinese from stories you won’t forget',
-'كل قصة خيالية قصيرة تحمل من 20 إلى 30 كلمة جديدة من مستواك. استمع وكل كلمة تُضاء لحظة نطقها، وأظهر pinyin فوق الحروف أو أخفه، والمس أي كلمة لترى معناها. وما لا تعرفه يذهب إلى دفترك للمراجعة.': 'Each short fantasy story carries 20 to 30 new words at your level. Listen while each word lights up, show or hide pinyin above the characters, and tap any word for its meaning. The ones you don’t know go to your notebook.',
+'كل قصة خيالية قصيرة تحمل من 11 إلى 34 كلمة وعبارة من مستواك. استمع وكل كلمة تُضاء لحظة نطقها، وأظهر pinyin فوق الحروف أو أخفه، والمس أي كلمة لترى معناها. وما لا تعرفه يذهب إلى دفترك للمراجعة.': 'Each short fantasy story carries 11 to 34 words and phrases at your level. Listen while each word lights up, show or hide pinyin above the characters, and tap any word for its meaning. The ones you don’t know go to your notebook.',
 'من HSK 1 إلى HSK 7–9': 'From HSK 1 to HSK 7–9',
 'صوت صيني وكل كلمة تُضاء لحظة نطقها، مع pinyin فوق الحروف. تحكّم في السرعة.': 'A Chinese voice with each word lit as it is spoken, and pinyin above the characters. You set the speed.',
 'المعنى بالعربية، ونغمة كل حرف، ومثال مترجم، وكلمة القياس، وتراكيب شائعة.': 'Arabic meaning, the tone of each character, a translated example, the measure word and common phrases.',

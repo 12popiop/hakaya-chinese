@@ -116,7 +116,8 @@ const ALL = Object.values(WORDS);
 /* ================= الحالة (محفوظة محلياً) ================= */
 const KEY = 'hikaya.zh.v1';
 const S = {w: {}, xp: 0, day: '', streak: 0, acc: 'CN', rate: 0.9, py: {}, done: {}, mine: []};
-try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+Object.assign(S, HK.read(KEY));
+['w', 'done'].forEach(k => { if (!S[k] || typeof S[k] !== 'object') S[k] = {}; });
 // كلمات يضيفها المتعلّم بنفسه: تدخل الدفتر والتدريب مثل كلمات القصص
 function addMine(m, stored) {
   const w = String(m.w || '').trim().replace(/\s+/g, ' ').replace(/’/g, "'"), ar = String(m.ar || '').trim(), id = w.toLowerCase();
@@ -134,7 +135,7 @@ function dropMine(id) {
 }
 if (!Array.isArray(S.mine)) S.mine = [];
 S.mine.forEach(m => addMine(m, true));
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const save = () => HK.write(KEY, S);
 const localDay = (d = new Date()) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 function touchDay() {
   const t = localDay(), y = localDay(new Date(Date.now() - DAY));
@@ -1391,11 +1392,12 @@ function openWord(id, ctx) {
     ${e.fam ? `<p><b>عائلة الكلمة:</b> <span class="en">${esc(e.fam)}</span></p>` : ''}
     ${e.note ? `<p class="note">${bidi(e.note)}</p>` : ''}
     <p style="margin:12px 0 0"><a class="btn" href="#hanzi" data-trace="${esc(e.w)}">تدرّب على كتابتها</a></p>
-    <div id="aiWord" class="aiw" data-raw></div>
+    ${HK.claude ? '<div id="aiWord" class="aiw" data-raw></div>' : ''}
     <div class="acts">
       ${s === 'n' ? `<button class="btn" data-set="">أزلها من الدفتر</button>` : `<button class="btn pri" data-set="n">أضفها لدفتري</button>`}
       ${s === 'k' || s === 'l' ? '' : `<button class="btn dark" data-set="k">أعرفها</button>`}
       ${e.mine ? `<button class="btn" id="mineDel">احذف كلمتي</button>` : ''}
+      <button type="button" class="btn ghost" data-report="${esc(e.w)}">أبلغ عن خطأ</button>
       ${story && location.hash !== '#story-' + story.id ? `<a class="btn ghost" href="#story-${esc(story.id)}">من قصة: <span class="en">${esc(story.title)}</span></a>` : ''}
     </div>`;
   $('#sheetBody').dataset.id = id; $('#sheetBody').dataset.ctx = ctx || '';
@@ -1421,7 +1423,7 @@ views.home = () => {
   <section class="hero"><div class="wrap">
     <div class="hero-txt">
       <h1>تعلّم الصينية من قصص لا تُنسى</h1>
-      <p>كل قصة خيالية قصيرة تحمل من 20 إلى 30 كلمة جديدة من مستواك. استمع وكل كلمة تُضاء لحظة نطقها، وأظهر pinyin فوق الحروف أو أخفه، والمس أي كلمة لترى معناها. وما لا تعرفه يذهب إلى دفترك للمراجعة.</p>
+      <p>كل قصة خيالية قصيرة تحمل من 11 إلى 34 كلمة وعبارة من مستواك. استمع وكل كلمة تُضاء لحظة نطقها، وأظهر pinyin فوق الحروف أو أخفه، والمس أي كلمة لترى معناها. وما لا تعرفه يذهب إلى دفترك للمراجعة.</p>
       <div class="row"><a class="btn pri" href="#story-${esc(first.id)}">ابدأ القصة الأولى</a><a class="btn ghost" href="#practice">تدرّب الآن</a></div>
       <div class="stats">
         <div><b>${nb}</b><span>في دفتري</span></div>
@@ -1435,35 +1437,38 @@ views.home = () => {
 
   <section class="band"><div class="wrap">
     <h2>من HSK 1 إلى HSK 7–9</h2>
-    <p class="small">الجاهز الآن ${STORIES.length} قصة فيها ${ALL.filter(e => !e.mine).length} كلمة وعبارة، وتُضاف القصص تباعاً. الأعداد المستهدفة من منهج HSK الجديد: 11,000 كلمة. ومستويات 7 و8 و9 لها اختبار واحد.</p>
+    <p class="small">الجاهز الآن ${STORIES.length} قصة فيها ${ALL.filter(e => !e.mine).length} كلمة وعبارة. مستويات HSK 1 إلى HSK 6 مكتملة، والعمل مستمر على HSK 7–9. منهج HSK الجديد كله 11,000 كلمة، ولمستويات 7 و8 و9 اختبار واحد.</p>
     <div class="levels">${LEVELS.map(l => {
       const ws = ALL.filter(e => e.lvl === l.k), have = ws.filter(e => ['k', 'l'].includes(st(e.id))).length;
       const nst = STORIES.filter(s => s.lvl === l.k).length;
       return `<a class="lv" href="#stories" data-lv="${l.k}">
         <span class="tag" style="background:${l.c}">${l.k}</span>
-        <div><b>${l.ar}</b> <small>القصص: ${nst} · ${ws.length} من ${l.target.toLocaleString('en')} كلمة جاهزة</small>
-          <div class="bar" aria-hidden="true"><i style="width:${(have / l.target * 100).toFixed(2)}%;background:${l.c}"></i><i style="width:${((ws.length - have) / l.target * 100).toFixed(2)}%;background:${l.c};opacity:.3"></i></div></div>
+        <div><b>${l.ar}</b> <small>${ws.length >= l.target ? `القصص: ${nst} · ${ws.length} كلمة · المستوى مكتمل` : `القصص: ${nst} · ${ws.length} من ${l.target.toLocaleString('en')} كلمة جاهزة`}</small>
+          <div class="bar" aria-hidden="true"><i style="width:${(have / Math.max(l.target, ws.length) * 100).toFixed(2)}%;background:${l.c}"></i><i style="width:${((ws.length - have) / Math.max(l.target, ws.length) * 100).toFixed(2)}%;background:${l.c};opacity:.3"></i></div></div>
         <span class="num">${have}<small>أعرفها</small></span></a>`;
     }).join('')}</div>
   </div></section>
 
   <section class="band" style="padding-top:0"><div class="wrap">
     <h2>القصص</h2>
-    <div class="shelf">${STORIES.map(storyCard).join('')}</div>
+    <div class="shelf">${homeShelf().map(storyCard).join('')}</div>
+    <p class="acts"><a class="btn dark" href="#stories" data-all>اعرض كل القصص (${STORIES.length})</a></p>
   </div></section>
 
   <section class="band" style="background:var(--card)"><div class="wrap">
     <h2>كيف تتعلّم هنا</h2>
     <div class="shelf" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">
-      ${[['اقرأ واستمع', 'صوت صيني وكل كلمة تُضاء لحظة نطقها، مع pinyin فوق الحروف. تحكّم في السرعة.'], ['المس الكلمة', 'المعنى بالعربية، ونغمة كل حرف، ومثال مترجم، وكلمة القياس، وتراكيب شائعة.'], ['افرز: أعرفها / لا أعرفها', 'مع سؤال تحقق مفاجئ أحياناً حتى لا تخدع نفسك.'], ['راجع في دفترك', 'مراجعة متباعدة: تعود الكلمة قبل أن تنساها، بثمانية أنواع من التمارين.']].map(([h, p], i) => `<div class="pvc"><b class="pill" style="font-size:16px">${i + 1}</b><h3 style="margin-top:8px">${h}</h3><p>${p}</p></div>`).join('')}
+      ${[['اقرأ واستمع', 'صوت صيني وكل كلمة تُضاء لحظة نطقها، مع pinyin فوق الحروف. تحكّم في السرعة.'], ['المس الكلمة', 'المعنى بالعربية، ونغمة كل حرف، ومثال مترجم، وكلمة القياس، وتراكيب شائعة.'], ['افرز: أعرفها / لا أعرفها', 'مع سؤال تحقق مفاجئ أحياناً حتى لا تخدع نفسك.'], ['راجع في دفترك', 'مراجعة متباعدة: تعود الكلمة قبل أن تنساها، بتسعة أنواع من التمارين.']].map(([h, p], i) => `<div class="pvc"><b class="pill" style="font-size:16px">${i + 1}</b><h3 style="margin-top:8px">${h}</h3><p>${p}</p></div>`).join('')}
     </div>
   </div></section>
   <section class="band"><div class="wrap">
     <h2>أكثر من قصص</h2>
-    <div class="grid2">${[['#skills', 'المهارات الأربع', 'مصادر ومقالات للاستماع والقراءة والكتابة والتحدث.'], ['#tones', 'تدريب النغمات', 'اسمع الحرف وميّز نغمته من أربع نغمات.'], ['#hanzi', 'اكتب الحروف', 'تتبّع الحرف بإصبعك داخل المربّع، ثم اكتبه من ذاكرتك.'], ['#measure', 'كلمات القياس', 'متى تقول 个 ومتى تقول 只 أو 张.'], ['#idioms', 'التعابير الاصطلاحية', 'تعابير 成语 من القصص، ومعناها الحرفي.'], ['#plan', 'خطتي', 'مهام كل يوم حسب مستواك ووقتك، مع لوحة لتقدّمك.'], ['#writing', 'حلّل كتابتي', 'اكتب فقرة، واعرف أخطاءك وكيف تصحّحها.'], ['#community', 'اكتب قصتك', 'يقرؤها المشرف أولاً، ثم تظهر لكل الطلاب.'], ['#talent', 'ركن المواهب', 'تحدٍّ كتابي جديد كل أسبوع، ومكان لأجمل القصص.'], ['#articles', 'تعلّم كيف تتعلّم', 'مقالات قصيرة عن التركيز والحفظ، مع مؤقّت للدراسة.'], ['#videos', 'فيديوهات تساعدك', 'مختارات من يوتيوب للاستماع والنطق وHSK.']].map(([h, t, p]) => `<a class="pvc" href="${h}" style="text-decoration:none"><h3>${t}</h3><p>${p}</p></a>`).join('')}</div>
+    <div class="grid2">${[['#skills', 'المهارات الأربع', 'مصادر ومقالات للاستماع والقراءة والكتابة والتحدث.'], ['#tones', 'تدريب النغمات', 'اسمع الحرف وميّز نغمته من أربع نغمات.'], ['#hanzi', 'اكتب الحروف', 'تتبّع الحرف بإصبعك داخل المربّع، ثم اكتبه من ذاكرتك.'], ['#measure', 'كلمات القياس', 'متى تقول 个 ومتى تقول 只 أو 张.'], ['#idioms', 'التعابير الاصطلاحية', 'تعابير 成语 من القصص، ومعناها الحرفي.'], ['#plan', 'خطتي', 'مهام كل يوم حسب مستواك ووقتك، مع لوحة لتقدّمك.'], ['#writing', 'حلّل كتابتي', 'اكتب فقرة، واعرف أخطاءك وكيف تصحّحها.'], ['#community', 'اكتب قصتك', 'يقرؤها المشرف أولاً، ثم تظهر لكل الطلاب.'], ['#talent', 'ركن المواهب', 'تحدٍّ كتابي جديد كل أسبوع، ومكان لأجمل القصص.'], ['#articles', 'تعلّم كيف تتعلّم', 'مقالات قصيرة عن التركيز والحفظ، مع مؤقّت للدراسة.'], ['#videos', 'فيديوهات تساعدك', 'مختارات من يوتيوب للاستماع والنطق وHSK.']].filter(x => !HK.off.includes(x[0].slice(1))).map(([h, t, p]) => `<a class="pvc" href="${h}" style="text-decoration:none"><h3>${t}</h3><p>${p}</p></a>`).join('')}</div>
   </div></section>
   ${tgBlock(true)}`;
 };
+// قصة أو اثنتان من كل مستوى، وما لم يُقرأ أولاً
+const homeShelf = () => LEVELS.flatMap((l, i) => { const x = STORIES.filter(s => s.lvl === l.k); return [...x.filter(s => !S.done[s.id]), ...x.filter(s => S.done[s.id])].slice(0, i < 5 ? 2 : 1); });
 const storyCard = s => `<a class="sc" href="#story-${esc(s.id)}">${cover(s.cover)}<div class="b">${lvTag(s.lvl)} ${S.done[s.id] ? '<span class="small">· قرأتها</span>' : ''}<h3>${esc(s.title)}</h3><p>${esc(s.ar)} · ${s.items.length} كلمة</p></div></a>`;
 
 let lvFilter = '';
@@ -1472,9 +1477,14 @@ views.stories = () => {
   V.innerHTML = `<section class="band"><div class="wrap">
     <h1>القصص</h1>
     <div class="chips" id="lvChips">${['', ...LEVELS.map(l => l.k)].map(k => `<button data-f="${k}" class="${k === lvFilter ? 'on' : ''}">${k || 'الكل'}</button>`).join('')}</div>
-    <div class="shelf">${list.map(storyCard).join('')}</div>
-    ${lvFilter ? `<p class="small" style="margin-top:16px">المخطط لهذا المستوى: ${LEVELS.find(l => l.k === lvFilter).target.toLocaleString('en')} كلمة وعبارة.</p>` : ''}
+    <div class="shelf" id="stShelf"></div>
+    <p class="acts" id="stMore"><button class="btn dark" type="button">اعرض المزيد</button></p>
   </div></section>`;
+  // تُرسم البطاقات على دفعات أثناء النزول، لأن رسم المئات دفعة واحدة يبطئ الجوال
+  const shelf = $('#stShelf'), more = $('#stMore'); let n = 0;
+  const add = () => { shelf.insertAdjacentHTML('beforeend', list.slice(n, n += 24).map(storyCard).join('')); if (n >= list.length) more.remove(); };
+  add(); more.onclick = add;
+  if (window.IntersectionObserver) { const io = new IntersectionObserver(es => { if (!more.isConnected) return io.disconnect(); if (es.some(e => e.isIntersecting)) { add(); io.unobserve(more); io.observe(more); } }, {rootMargin: '600px'}); io.observe(more); }
 };
 
 let sortQ = null, sortCount = 0;
@@ -1498,8 +1508,8 @@ views.story = id => {
 
     <h2 style="margin-top:34px">اختبر فهمك</h2>
     <div id="quiz"></div>
-    <div id="aiStory" data-raw></div>
-    <div id="cmt"></div>
+    ${HK.claude ? '<div id="aiStory" data-raw></div><div id="cmt"></div>' : ''}
+    <p style="margin-top:30px"><button type="button" class="btn" data-report>أبلغ عن خطأ في هذه القصة</button></p>
     ${next ? `<p style="margin-top:30px"><a class="btn dark" href="#story-${esc(next.id)}">القصة التالية: <span class="en">${esc(next.title)}</span></a></p>` : ''}
   </div></section>`;
   document.querySelectorAll('#story .w').forEach(el => { const w = R.sents[+el.dataset.s].words[+el.dataset.k]; w.el = el; });
@@ -1728,6 +1738,7 @@ function route() {
   if (h.startsWith('art-')) { v = 'art'; arg = h.slice(4); }
   if (h.startsWith('sk-')) { v = 'sk'; arg = h.slice(3); }
   if (h.startsWith('skills-')) { v = 'skills'; arg = h.slice(7); }
+  if (HK.off.includes(v)) { location.replace(['writing', 'smart'].includes(v) ? '#plan' : '#stories'); return; }
   if (!Object.prototype.hasOwnProperty.call(views, v)) v = 'home';
   $('#more').open = false;
   document.querySelectorAll('#nav a, #more a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + ({story: 'stories', cs: 'community', art: 'articles', sk: 'skills', progress: 'plan', writing: 'plan', smart: 'plan'}[v] || v)));
@@ -1749,6 +1760,7 @@ document.addEventListener('click', ev => {
   if (setB) { const id = $('#sheetBody').dataset.id; setStatus(id, setB.dataset.set); toast(setB.dataset.set === 'n' ? 'أُضيفت إلى دفترك' : setB.dataset.set === 'k' ? 'رائع! سُجّلت كمعروفة' : 'أُزيلت من الدفتر'); openWord(id, $('#sheetBody').dataset.ctx); return; }
   const op = t.closest('[data-open]'); if (op) { A.hideBar(); openWord(op.dataset.open); return; }
   const lv = t.closest('.lv[data-lv]'); if (lv) { lvFilter = lv.dataset.lv; }
+  if (t.closest('[data-all]')) lvFilter = '';
   const chip = t.closest('#lvChips [data-f]'); if (chip) { lvFilter = chip.dataset.f; views.stories(); return; }
   const tab = t.closest('#nbTabs [data-tab]'); if (tab) { nbTab = tab.dataset.tab; views.notebook(); return; }
   const cp = t.closest('#cChips [data-cp]'); if (cp) { cPat = cp.dataset.cp; views.colloc(); return; }

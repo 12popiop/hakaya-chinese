@@ -13,14 +13,13 @@ const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
 
 /* ---------- السجل ---------- */
 let P = {};
-try { P = obj(JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+P = obj(HK.read(KEY));
 ['days', 'modes', 'miss', 'words', 'stories', 'rep'].forEach(k => { P[k] = obj(P[k]); });
 P.texts = arr(P.texts, 30);
-let full = false;
 function save() {
   const trim = (o, n) => { const k = Object.keys(o); k.slice(0, Math.max(0, k.length - n)).forEach(x => delete o[x]); };
   trim(P.words, 200); trim(P.stories, 40); trim(P.rep, 6); trim(P.days, 400);
-  try { localStorage.setItem(KEY, JSON.stringify(P)); full = false; } catch (e) { if (!full) toast(T('مساحة المتصفح ممتلئة، لم يُحفظ آخر تغيير', 'Browser storage is full, so the last change was not saved')); full = true; }
+  HK.write(KEY, P);
 }
 const dk = (t = Date.now()) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const back = i => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - i); return d.getTime(); };
@@ -86,7 +85,7 @@ const au = s => `<span dir="auto">${esc(s)}</span>`;
 const sec = (t, body) => body ? `<h3>${t}</h3>${body}` : '';
 
 /* ---------- الصفحات المشتركة ---------- */
-const TABS = [['plan', 'خطتي', 'My plan'], ['progress', 'تقدّمي', 'My progress'], ['writing', 'حلّل كتابتي', 'Writing'], ['smart', 'اختبار ذكي', 'Smart quiz']];
+const TABS = [['plan', 'خطتي', 'My plan'], ['progress', 'تقدّمي', 'My progress'], ['writing', 'حلّل كتابتي', 'Writing'], ['smart', 'اختبار ذكي', 'Smart quiz']].filter(t => !HK.off.includes(t[0]));
 const page = (k, body) => { V.innerHTML = `<section class="band" data-raw><div class="wrap plus"><nav class="tabs" aria-label="${T('أدواتي', 'My tools')}">${TABS.map(t => `<a href="#${t[0]}" ${t[0] === k ? 'class="on" aria-current="page"' : ''}>${T(t[1], t[2])}</a>`).join('')}</nav>${body}</div></section>`; };
 const meter = (p, label) => `<div class="bar" role="img" aria-label="${esc(label)}"><i style="width:${Math.max(0, Math.min(100, p))}%"></i></div>`;
 const num = n => Number(n).toLocaleString('en');
@@ -113,19 +112,19 @@ views.plan = () => {
   const did = today.a || 0;
   tasks.push({ok: did >= t.rev, h: T(`أجب عن ${t.rev} سؤالاً`, `Answer ${t.rev} questions`), p: due ? T(`في دفترك الآن ${due} كلمة مستحقة للمراجعة. أجبت اليوم عن ${did}.`, `${due} notebook words are due now. You have answered ${did} today.`) : T(`لا كلمات مستحقة، فالتدريب من دفترك أو من القصص. أجبت اليوم عن ${did}.`, `Nothing is due, so practice uses your notebook or the stories. You have answered ${did} today.`), a: ['#practice', T('تدرّب', 'Practise')]});
   if (today.s || wk.s < t.s) tasks.push(today.s ? {ok: true, h: T('اقرأ قصة', 'Read a story'), p: T('أنهيت قصة اليوم واختبارها.', 'You finished a story and its quiz today.')} : next ? {h: T('اقرأ قصة وأجب عن أسئلتها', 'Read a story and answer its questions'), p: `${lvTag(next.lvl)} <span class="en">${esc(next.title)}</span>`, a: ['#story-' + next.id, T('افتحها', 'Open it')]} : {ok: true, h: T('اقرأ قصة', 'Read a story'), p: T('قرأت كل قصص مستواك وما فوقه. أعد قراءة قصة تحبها.', 'You have read every story from your level up. Reread one you like.')});
-  if (today.w || (wk.w < t.w && sinceW >= 1)) tasks.push({ok: !!today.w, h: T('اكتب فقرة قصيرة', 'Write a short paragraph'), p: topMistakes()[0] ? T(`انتبه هذه المرة إلى: ${catName(topMistakes()[0][0])}.`, `Watch this time for: ${catName(topMistakes()[0][0])}.`) : T('من 30 إلى 150 حرفاً صينياً، ثم اطلب تحليلها.', '30 to 150 characters, then ask for feedback.'), a: ['#writing', T('اكتب', 'Write')]});
+  if (HK.claude && (today.w || (wk.w < t.w && sinceW >= 1))) tasks.push({ok: !!today.w, h: T('اكتب فقرة قصيرة', 'Write a short paragraph'), p: topMistakes()[0] ? T(`انتبه هذه المرة إلى: ${catName(topMistakes()[0][0])}.`, `Watch this time for: ${catName(topMistakes()[0][0])}.`) : T('من 30 إلى 150 حرفاً صينياً، ثم اطلب تحليلها.', '30 to 150 characters, then ask for feedback.'), a: ['#writing', T('اكتب', 'Write')]});
   const weak = skills().filter(x => x.n >= 8 && x.p < 75).sort((a, b) => a.p - b.p)[0];
   const row = (h, v, to) => `<div class="goal"><div><b>${h}</b><span>${T(`${num(v)} من ${num(to)}`, `${num(v)} of ${num(to)}`)}</span></div>${meter(v / to * 100, `${h}: ${v} / ${to}`)}</div>`;
   page('plan', `<h1>${T('خطتي', 'My plan')}</h1>
     <p>${T(`المستوى ${g.lvl}، ${g.min} دقيقة في اليوم، ${g.days} أيام في الأسبوع. الهدف: ${AIMS.find(a => a[0] === g.aim)[1]}.`, `Level ${g.lvl}, ${g.min} minutes a day, ${g.days} days a week. Goal: ${AIMS.find(a => a[0] === g.aim)[2]}.`)} <button type="button" class="lnk" data-p="goals">${T('عدّل الخطة', 'Change the plan')}</button></p>
     <div class="plan-g"><div><h2>${T('اليوم', 'Today')}</h2><ol class="todo">${tasks.map(x => `<li class="${x.ok ? 'ok' : ''}"><span class="tick" aria-hidden="true">${x.ok ? '✓' : ''}</span><div><b>${x.h}</b>${x.ok ? `<span class="sr">${T('(تمّت)', '(done)')}</span>` : ''}<p>${x.p}</p></div>${x.a && !x.ok ? `<a class="btn pri" href="${esc(x.a[0])}">${x.a[1]}</a>` : ''}</li>`).join('')}</ol>
       ${tasks.every(x => x.ok) ? `<p class="fb ok">${T('أنهيت خطة اليوم.', 'You finished today’s plan.')}</p>` : ''}</div>
-    <div><h2>${T('آخر 7 أيام', 'Last 7 days')}</h2>${row(T('إجابات', 'Answers'), wk.a, t.a)}${row(T('قصص', 'Stories'), wk.s, t.s)}${row(T('كتابات', 'Writing'), wk.w, t.w)}
+    <div><h2>${T('آخر 7 أيام', 'Last 7 days')}</h2>${row(T('إجابات', 'Answers'), wk.a, t.a)}${row(T('قصص', 'Stories'), wk.s, t.s)}${HK.claude ? row(T('كتابات', 'Writing'), wk.w, t.w) : ''}
       ${weak ? `<p class="note">${T(`أضعف مهارة لديك الآن: <b>${weak.name}</b> (${weak.p}%).`, `Your weakest skill now: <b>${weak.name}</b> (${weak.p}%).`)} <a href="#progress">${T('التفاصيل', 'Details')}</a></p>` : ''}</div></div>`);
 };
 function goalForm(g) {
   const opt = (a, v) => a.map(([k, n]) => `<option value="${k}" ${String(k) === String(v) ? 'selected' : ''}>${n}</option>`).join('');
-  page('plan', `<div class="read" style="margin-inline:0"><h1>${T('خطتي', 'My plan')}</h1><p>${T('أجب عن أربعة أسئلة، وسنرتّب لك مهام كل يوم من المراجعة والقصص والكتابة. يمكنك تغييرها متى شئت.', 'Answer four questions and we will set your daily review, reading and writing. You can change it any time.')}</p>
+  page('plan', `<div class="read" style="margin-inline:0"><h1>${T('خطتي', 'My plan')}</h1><p>${HK.claude ? T('أجب عن أربعة أسئلة، وسنرتّب لك مهام كل يوم من المراجعة والقصص والكتابة. يمكنك تغييرها متى شئت.', 'Answer four questions and we will set your daily review, reading and writing. You can change it any time.') : T('أجب عن أربعة أسئلة، وسنرتّب لك مهام كل يوم من المراجعة والقصص. يمكنك تغييرها متى شئت.', 'Answer four questions and we will set your daily review and reading. You can change it any time.')}</p>
     <form class="fm" id="goalF"><label>${T('مستواك الآن', 'Your level now')}<select name="lvl">${opt(LEVELS.map(l => [l.k, isEn() ? l.k : `${l.k} · ${l.ar}`]), g.lvl)}</select></label>
     <label>${T('لماذا تتعلّم؟', 'Why are you learning?')}<select name="aim">${opt(AIMS.map(a => [a[0], T(a[1], a[2])]), g.aim)}</select></label>
     <div class="two"><label>${T('دقائق في اليوم', 'Minutes a day')}<select name="min">${opt([10, 20, 30, 45].map(n => [n, n]), g.min)}</select></label><label>${T('أيام في الأسبوع', 'Days a week')}<select name="days">${opt([2, 3, 4, 5, 6, 7].map(n => [n, n]), g.days)}</select></label></div>
@@ -145,7 +144,7 @@ views.progress = () => {
   const miss = Object.entries(P.miss).filter(([id, n]) => WORDS[id] && n >= 1).sort((x, y) => y[1] - x[1]).slice(0, 8), mis = topMistakes();
   page('progress', `<h1>${T('تقدّمي', 'My progress')}</h1>
     <div class="chips">${[[7, T('آخر 7 أيام', 'Last 7 days')], [30, T('آخر 30 يوماً', 'Last 30 days')]].map(([n, l]) => `<button type="button" data-p="range" data-n="${n}" class="${n === range ? 'on' : ''}" aria-pressed="${n === range}">${l}</button>`).join('')}</div>
-    <div class="tiles">${tile(num(c.a), T('إجابة', 'answers'), diff(c.a, b.a))}${tile(acc === null ? null : acc + '%', T('إجابات صحيحة', 'correct'), diff(acc, bacc, T(' نقطة مئوية', ' points')))}${tile(ret === null ? null : ret + '%', T('تذكّر الكلمات القديمة', 'recall of older words'), ret === null ? T('يظهر بعد أول مراجعة لاحقة', 'appears after your first later review') : '')}${tile(num(c.s), T('قصة أنهيتها', 'stories finished'), diff(c.s, b.s))}${tile(num(c.n), T('كلمة جديدة في الدفتر', 'new notebook words'), '')}${tile(num(c.w), T('كتابة حُلّلت', 'texts analysed'), '')}</div>
+    <div class="tiles">${tile(num(c.a), T('إجابة', 'answers'), diff(c.a, b.a))}${tile(acc === null ? null : acc + '%', T('إجابات صحيحة', 'correct'), diff(acc, bacc, T(' نقطة مئوية', ' points')))}${tile(ret === null ? null : ret + '%', T('تذكّر الكلمات القديمة', 'recall of older words'), ret === null ? T('يظهر بعد أول مراجعة لاحقة', 'appears after your first later review') : '')}${tile(num(c.s), T('قصة أنهيتها', 'stories finished'), diff(c.s, b.s))}${tile(num(c.n), T('كلمة جديدة في الدفتر', 'new notebook words'), '')}${HK.claude ? tile(num(c.w), T('كتابة حُلّلت', 'texts analysed'), '') : ''}</div>
     <p class="small">${T(`المجموع منذ البداية: ${num(known)} كلمة تعرفها، و${num(Object.keys(S.done).length)} قصة، وسلسلة ${S.streak || 0} يوم.`, `All time: ${num(known)} words you know, ${num(Object.keys(S.done).length)} stories, ${S.streak || 0}-day streak.`)}${tot < 8 ? ' ' + T('التسجيل اليومي بدأ مع هذه الصفحة، فالأيام الأقدم لا تظهر هنا.', 'Daily tracking started with this page, so earlier days are not shown.') : ''}</p>
     ${c.a ? chart() : `<div class="empty"><h3>${T('لا إجابات في هذه الفترة', 'No answers in this period')}</h3><p>${T('تدرّب جولة واحدة وسيظهر الرسم هنا.', 'Finish one practice round and the chart appears here.')}</p><a class="btn pri" href="#practice">${T('تدرّب الآن', 'Practise now')}</a></div>`}
     <div class="plan-g" style="margin-top:34px"><div><h2>${T('مهاراتك', 'Your skills')}</h2>
@@ -155,7 +154,8 @@ views.progress = () => {
       ${mis.length ? `<h3>${T('في كتابتك', 'In your writing')}</h3>${li(mis.slice(0, 5), ([k, n]) => `${catName(k)}: ${T(`${n} مرة`, `${n} times`)}`)}` : ''}
       ${areaAvg()}
       ${!miss.length && !mis.length ? `<p class="sum">${T('لا أخطاء متكرّرة حتى الآن.', 'No repeated mistakes yet.')}</p>` : ''}</div></div>
-    <h2 style="margin-top:34px">${T(range === 7 ? 'تقرير الأسبوع' : 'تقرير الشهر', range === 7 ? 'Weekly report' : 'Monthly report')}</h2><div id="aiRep"></div>
+    ${HK.claude ? `<h2 style="margin-top:34px">${T(range === 7 ? 'تقرير الأسبوع' : 'تقرير الشهر', range === 7 ? 'Weekly report' : 'Monthly report')}</h2><div id="aiRep"></div>` : ''}
+    ${HK.backupUI()}
     <p style="margin-top:34px"><button type="button" class="btn" data-p="wipe">${T('احذف سجل التقدّم', 'Delete my progress log')}</button></p>`);
   paint();
 };

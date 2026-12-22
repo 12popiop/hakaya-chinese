@@ -2,12 +2,15 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net/npm/pinyin-pro@3.26.0/ https://cdn.jsdelivr.net/npm/hanzi-writer@3.7.3/ https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0.1/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>حكايا الصينية</title>
-<meta name="description" content="موقع لتعلّم الصينية للناطقين بالعربية من قصص خيالية مصوّرة من HSK 1 إلى HSK 7–9. فيه نطق بالصينية مع تظليل الكلمة وpinyin فوق الحروف، ودفتر كلمات ومراجعة متباعدة، وتدريب النغمات، وكتابة الحروف بترتيب خطوطها، وكلمات القياس، ومصادر للاستماع والقراءة والكتابة والتحدث، وخطة دراسة وتحليل للكتابة. Chinese graded stories, HSK vocabulary, pinyin, tone trainer and hanzi stroke order for Arabic speakers.">
+<meta name="description" content="موقع لتعلّم الصينية للناطقين بالعربية من قصص خيالية مصوّرة من HSK 1 إلى HSK 7–9. فيه نطق بالصينية مع تظليل الكلمة وpinyin فوق الحروف، ودفتر كلمات ومراجعة متباعدة، وتدريب النغمات، وكتابة الحروف بترتيب خطوطها، وكلمات القياس، ومصادر للاستماع والقراءة والكتابة والتحدث، وخطة دراسة. Chinese graded stories, HSK vocabulary, pinyin, tone trainer and hanzi stroke order for Arabic speakers.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@400;500;600;700;800&family=LXGW+WenKai+TC&family=Noto+Sans+SC:wght@400;700&family=Noto+Serif+SC:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap">
-<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="app.css?v=p1">
 <style>
 .translation-tools{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:18px 0;color:var(--soft)}
 .translation-tools button{border:1px solid var(--line);color:var(--ink);background:var(--card)}
@@ -48,11 +51,12 @@
     <a href="#measure">كلمات القياس</a>
     <a href="#idioms">التعابير الاصطلاحية</a>
     <a href="#colloc">التراكيب</a>
-    <a href="#community">قصص الطلاب</a>
-    <a href="#talent">المواهب</a>
+    <a href="#community" data-hc>قصص الطلاب</a>
+    <a href="#talent" data-hc>المواهب</a>
     <a href="#articles">مقالات</a>
     <a href="#videos">فيديوهات</a>
     <a href="#support">ادعمنا</a>
+    <a href="#home" data-report>أبلغ عن خطأ</a>
     <a href="#admin" id="adminNav" hidden>المشرف <span id="adminCount" class="pill"></span></a>
   </div></details>
 </header>
@@ -66,7 +70,8 @@
       <p>قصص خيالية، كلمات حقيقية. محتوى أصلي: الجمل والقصص مكتوبة خصيصاً للموقع.</p>
     </div>
     <div id="tgFoot"></div>
-    <p class="small">تقدّمك وكلماتك الخاصة وتلوينك وملاحظاتك وخطتك وكتاباتك محفوظة في هذا المتصفح فقط. القصص المرسلة والتعليقات تُحفظ في الموقع ويراها المشرف.</p>
+    <p class="small">تقدّمك وكلماتك الخاصة وتلوينك وملاحظاتك وخطتك محفوظة في هذا المتصفح فقط، ولا نرسلها إلى أي مكان.</p>
+    <p><button type="button" class="btn" data-report>أبلغ عن خطأ</button> <a class="btn" href="#progress">نسخة من تقدّمك</a></p>
   </div>
 </footer>
 
@@ -79,7 +84,8 @@
 </div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/pinyin-pro@3.26.0/dist/index.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pinyin-pro@3.26.0/dist/index.js" integrity="sha384-Mh/hPt6f6/FyxC9q47MC2CWfdGJGX0kxu06eJ5ApIsK7IccBAQZXUQCnOdqeAmY3" crossorigin="anonymous"></script>
+<script src="site.js?v=p1"></script>
 <script src="data/rows.js"></script>
 <script src="data/hsk1.js"></script>
 <script src="data/hsk2.js"></script>
@@ -135,130 +141,15 @@
 <script src="data/articles.js"></script>
 <script src="data/videos.js"></script>
 <script src="data/articles-en.js"></script>
-<script src="data/skills.js"></script>
-<script src="i18n.js"></script>
-<script src="marks.js"></script>
-<script src="extras.js"></script>
-<script src="plus.js"></script>
+<script src="data/skills.js?v=p1"></script>
+<script src="i18n.js?v=p1"></script>
+<script src="marks.js?v=p1"></script>
+<script src="extras.js?v=p1"></script>
+<script src="plus.js?v=p1"></script>
 <script src="audio/index.js?v=reader2"></script>
-<script src="audio.js?v=reader2"></script>
-<script src="skills.js"></script>
-<script src="app.js"></script>
-<script>
-(() => {
-  const revised = {
-  "cat-tea": [
-    "كان الجو باردًا جدًا هذا المساء. كانت شياو يويه تقرأ كتابًا في البيت، فجاءت قطة.",
-    "قالت القطة «مرحبًا! أريد أن أشرب الشاي». فرحت شياو يويه كثيرًا وقالت «تفضّلي بالجلوس!»",
-    "شربت القطة ثلاثة أكواب من الشاي. سألتها شياو يويه «هل تحبّين شرب الماء؟» فأجابت «لا، أنا أحبّ الشاي».",
-    "نظرت القطة إلى كتاب شياو يويه وقالت «هذا الكتاب رائع». ضحكت شياو يويه وسألتها «وهل تعرف القطط القراءة؟» قالت القطة «أنا أعرف! فأنا أراكِ تقرئين كل يوم».",
-    "قالت القطة «شكرًا لكِ على الشاي. أراكِ غدًا!»"
-  ],
-  "moon-friend": [
-    "لي صديق اسمه دا مينغ. يعيش دا مينغ على القمر، بعيدًا عن الصين.",
-    "لا متاجر على القمر ولا مطاعم ولا أحد هناك. فماذا يأكل دا مينغ؟ يأكل الأرز والتفاح.",
-    "يوم الأحد اتصلت بدا مينغ وسألته «ماذا تفعل يا دا مينغ؟» أجاب «أنظر إلى بيتك. بيتك صغير جدًا!»",
-    "سألته «هل تشتاق إلى البيت؟» قال «نعم، أشتاق إلى أمي وإليك أيضًا».",
-    "القمر كبير وجميل جدًا هذا المساء. رأيت دا مينغ يبتسم."
-  ],
-  "robot-student": [
-    "في مدرستنا طالب جديد. إنّه روبوت.",
-    "سأله المعلّم «ما اسمك؟» فقال «اسمي ثمانية ثمانية ثمانية». سأله «كم عمرك؟» فأجاب «ثلاثة أشهر».",
-    "ندرس اللغة الصينية. يعرف الروبوت كتابة الكثير من الرموز الصينية، وخطّه جميل جدًا.",
-    "عند الظهر ذهبنا لنتناول الغداء. أمّا هو فيأكل الكهرباء! سألته «هل هي لذيذة؟» فأجاب «لذيذة جدًا! كهرباء اليوم ساخنة جدًا!»",
-    "يحبّ الاستماع إلى الأغاني بعد الظهر. يستمع إلى أغنية، وأستمع أنا أيضًا إلى أغنية.",
-    "صار الآن صديقي المقرّب، لكنه لا يستطيع المجيء إلى المدرسة عندما تُمطر."
-  ],
-  "phone-detox": [
-    "عمر آ جه خمسة وعشرون عامًا، ولا يستطيع الاستغناء عن هاتفه. هو أول ما ينظر إليه حين يفتح عينيه صباحًا وآخر ما ينظر إليه قبل النوم. يأخذه معه إلى كل مكان، حتى عند الأكل والمشي ودخول الحمّام.",
-    "كان يعرف أنه ربما أدمن الهاتف، لكنه لم يبالِ. كان يقول «ومن لا يفعل ذلك هذه الأيام؟»",
-    "ذات يوم خرج مع صديقته شياو لو. وطوال الوجبة ظل مطأطئ الرأس يتصفّح مقاطع الفيديو القصيرة، فلم يسمع كلمة مما قالته.",
-    "نفد صبر شياو لو أخيرًا، فقالت «عيناك لا تفارقان الهاتف أبدًا. لقد أهملتني وأهملت حياتك أيضًا».",
-    "عرضت عليه تحدّيًا، أن يقضي سبعة أيام من دون استخدام الهاتف.",
-    "تردّد آ جه طويلًا، ثم حسم أمره. أغلق هاتفه وسلّمه إلى شياو لو.",
-    "في اليوم الأول عانى كثيرًا. كان يتخيّل طوال الوقت أن الهاتف يهتز في جيبه، فتوترت أعصابه بشدة. ومن دون وسائل الترفيه على هاتفه، لم يدرِ ماذا يفعل، وكثيرًا ما جلس شاردًا على الأريكة.",
-    "في اليوم الثاني أحسّ كأنه عالق في عالم مملّ. وتساءل هل فقد القدرة على العيش من دون هاتف؟",
-    "في اليوم الثالث قرّر أن يخرج في نزهة. تأمّل الشارع من النافذة فرأى مقهًى جديدًا أسفل البناية، ولاحظ أن أزهار الحديقة قد تفتحت. كيف لم ينتبه إلى كل هذا من قبل؟",
-    "في اليوم الرابع أخرج كتابًا لم يفتحه منذ زمن، وقرأ منه مئة صفحة في جلسة واحدة. وكتب أيضًا رسالة إلى والديه.",
-    "في اليوم الخامس نزل إلى ملعب كرة السلة ليلعب، وتعرّف إلى عدة أصدقاء جدد.",
-    "في اليوم السادس تعلّم إعداد طبق ودعا شياو لو لتناول الطعام. ابتسمت حين رأته منهمكًا في الطبخ بكل جدّية.",
-    "في اليوم السابع أعادت إليه شياو لو الهاتف. فتحه فوجد مئات الرسائل، لكن بعد أن قرأها واحدة تلو الأخرى اكتشف أن ثلاثًا منها فقط كانت مهمة حقًا.",
-    "فهم آ جه من هذا التحدّي أن الهاتف لا ضرر فيه بحدّ ذاته، لكن من دون ضوابط يتكاسل المرء ويصبح عبدًا لهاتفه.",
-    "منذ ذلك اليوم وضع لنفسه قاعدتين، ألا ينظر إلى هاتفه أثناء الأكل ولا بعد العاشرة مساءً. وقال إنه يريد التحرّر من سيطرة الهاتف ليستعيد زمام حياته ويتّخذ قراراته بنفسه.",
-    "قالت شياو لو «أرى التغيّر في كل التفاصيل الصغيرة. الآن تنظر في عينيّ حين أتحدث إليك»."
-  ]
-};
-  const corrections = {"ten-year-beard":{"1":"أمسك الحلّاق بالمقص وسأل بفضول «منذ متى وأنت تترك لحيتك تنمو؟» أجاب «منذ عشر سنوات. أقسمت ألا أقصّها حتى أحقّق حلمي. أمّا الآن فقد تخلّيت عنه»."},"night-doctor":{"0":"كانت تلك أول مناوبة ليلية للطبيب شو في قسم الأمراض الباطنية بالمستشفى."},"old-characters":{"7":"كان الجدّ معلّمًا بارعًا. كان يحكي لشياو يو قصة كل رمز بدلًا من أن يُلزمه بالحفظ عن ظهر قلب. فالرمز «休» يصوّر شخصًا يستند إلى شجرة ليستريح، والرمز «明» يجمع الشمس والقمر، ولذلك يدلّ على السطوع."},"far-campus":{"9":"«نعم، يتساقط بغزارة». "},"kitchen-strike":{"10":"منذ ذلك الحين صار يمسح السكين بعد استعمالها حتى تلمع، ويغسل الملعقة جيدًا بعد استخدامها، بل ويقول للقِدر «شكرًا» عندما ينتهي من الطبخ."},"unseen-guest":{"0":"حين أوشك المركز التجاري على الإغلاق، انفتح الباب من تلقاء نفسه، لكن لم يدخل أحد."},"siege-wedding":{"3":"قال لجنوده «انتظروا بضعة أيام أخرى، وسيفتحون الأبواب بأنفسهم»."}};
-  const view = document.getElementById('view');
-  const key = 'hakaya.zh.parallelArabic';
-  let visible = true, request;
-  try { visible = localStorage.getItem(key) !== 'off'; } catch {}
-  const translations = () => request ||= fetch('data/parallel-ar.json?v=h57').then(r => {
-    if (!r.ok) throw Error(r.status);
-    return r.json();
-  }).catch(error => { request = null; throw error; });
-  function attach() {
-    const story = view.querySelector('#story');
-    if (!story || story.dataset.paired || !location.hash.startsWith('#story-')) return;
-    story.dataset.paired = '1';
-    const id = location.hash.slice(7);
-    const paragraphs = [...story.querySelectorAll(':scope > p')];
-    const lesson = window.STORIES.find(s=>s.id===id);
-    if(lesson?.mainCount && paragraphs[lesson.mainCount]){
-      const heading=document.createElement('div');
-      heading.className='supplement-title';
-      heading.dir='auto';
-      heading.textContent=document.documentElement.lang==='en'?'Additional vocabulary examples':'أمثلة إضافية للمفردات';
-      paragraphs[lesson.mainCount].before(heading);
-    }
-    const bar = document.createElement('div');
-    bar.className = 'translation-tools';
-    bar.dataset.raw = '';
-    const toggle = document.createElement('button');
-    toggle.type = 'button';
-    toggle.setAttribute('aria-controls','story');
-    const note = document.createElement('small');
-    note.setAttribute('role','status');
-    bar.append(toggle,note);
-    story.before(bar);
-    let ready = false, loading = false, failed = false;
-    function paint() {
-      const en = document.documentElement.lang === 'en';
-      toggle.textContent = visible ? (en ? 'Hide Arabic' : 'إخفاء الترجمة') : (en ? 'Show Arabic' : 'إظهار الترجمة');
-      toggle.setAttribute('aria-expanded', String(visible && ready));
-      story.classList.toggle('paired', visible && ready);
-      story.closest('.read')?.classList.toggle('reading-pairs',visible && ready);
-      note.textContent = !visible ? '' : failed ? (en ? 'Translation unavailable. Retry' : 'تعذّر تحميل الترجمة. أعد المحاولة') :
-        loading ? (en ? 'Loading…' : 'جارٍ التحميل…') : revised[id] ? (en ? 'Arabic' : 'العربية') : (en ? 'Arabic · Machine translation' : 'العربية · ترجمة آلية');
-      if (failed && visible) toggle.textContent = en ? 'Retry' : 'إعادة المحاولة';
-    }
-    async function render() {
-      if (!visible || ready || loading) return paint();
-      loading = true; failed = false; paint();
-      try {
-        const lines = revised[id] || (await translations())[id];
-        if (!story.isConnected) return;
-        if (!Array.isArray(lines) || lines.length !== paragraphs.length) throw Error('Alignment');
-        paragraphs.forEach((p,i) => {
-          const ar = document.createElement('div');
-          ar.className = 'parallel-ar'; ar.lang = 'ar'; ar.dir = 'rtl';
-          ar.textContent = corrections[id]?.[i] || lines[i] || 'الترجمة غير متاحة لهذه الفقرة';
-          p.lang = 'zh-CN'; p.after(ar);
-        });
-        ready = true;
-      } catch { failed = true; }
-      loading = false; paint();
-    }
-    toggle.onclick = () => {
-      if (!failed) visible = !visible;
-      try { localStorage.setItem(key, visible ? 'on' : 'off'); } catch {}
-      render();
-    };
-    render();
-  }
-  new MutationObserver(attach).observe(view,{childList:true});
-  attach();
-})();
-</script>
+<script src="audio.js?v=p1"></script>
+<script src="skills.js?v=p1"></script>
+<script src="app.js?v=p1"></script>
+<script src="reader.js?v=p1"></script>
 </body>
 </html>

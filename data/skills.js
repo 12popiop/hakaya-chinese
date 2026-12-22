@@ -61,7 +61,7 @@ arts: [
   {t: [[['الفاعل', 'Subject'], ['الزمن', 'Time'], ['المكان', 'Place'], ['الفعل والمفعول', 'Verb + object']], [['我', '我'], ['今天', '今天'], ['在家', '在家'], ['看书', '看书']], [['妈妈', '妈妈'], ['晚上', '晚上'], ['在学校', '在学校'], ['学习汉语', '学习汉语']]]},
   {h: ['نموذج بخمس جمل', 'A five-sentence model']},
   {zh: '我叫小月。我今年二十岁。我家有四个人。我喜欢喝茶。我每天晚上看书。', ar: 'اسمي شياويوي. عمري عشرون سنة. في عائلتي أربعة أشخاص. أحب شرب الشاي. أقرأ كل مساء.', en: 'My name is Xiaoyue. I am twenty. There are four people in my family. I like drinking tea. I read every evening.'},
-  {do: ['اكتب خمس جمل عن نفسك، ثم اطلب تحليلها.', 'Write five sentences about yourself, then ask for feedback.'], a: '#writing', b: ['حلّل كتابتي', 'Writing feedback']}]},
+  window.HK && !HK.claude ? {do: ['اكتب خمس جمل عن نفسك، ثم قارنها بالنموذج أعلاه وتدرّب على كتابة حروفها.', 'Write five sentences about yourself, compare them with the model above, then practise writing the characters.'], a: '#hanzi', b: ['اكتب الحروف', 'Write characters']} : {do: ['اكتب خمس جمل عن نفسك، ثم اطلب تحليلها.', 'Write five sentences about yourself, then ask for feedback.'], a: '#writing', b: ['حلّل كتابتي', 'Writing feedback']}]},
 {id: 'tone-change', k: 'S', min: 4, t: ['نغمات تتغيّر في الكلام', 'Tones that change in speech'], s: ['ثلاث حالات فقط، وتسمعها كل يوم.', 'Just three cases, and you hear them daily.'], b: [
   ['حين تتصل الكلمات تتغيّر بعض النغمات. يبقى pinyin المكتوب على حاله في معظم الكتب، لكن النطق يتغيّر.', 'Some tones change when words join up. Written pinyin usually stays the same in textbooks, but the sound changes.'],
   {t: [[['الحالة', 'Case'], ['ما يحدث', 'What happens'], ['مثال', 'Example']],

@@ -416,3 +416,5 @@ button.nt::after{content:'';position:absolute;inset:-9px}
  #plV{max-height:32dvh}
 }
 @media(prefers-reduced-motion:reduce){.btn,.chips button,#player button,#player select{transition:none;transform:none!important}}
+.save-warn{position:fixed;bottom:14px;inset-inline:14px;margin-inline:auto;max-width:560px;z-index:70;background:var(--card);color:var(--ink);border:2px solid var(--coral);border-radius:18px;padding:16px 18px;box-shadow:0 10px 34px rgba(0,0,0,.35)}
+.save-warn p{margin:0 0 12px}.save-warn .acts{margin:0}

@@ -4,7 +4,7 @@
 window.hkMarks = api => {
 const {$, esc, toast, openSheet, closeSheet, stopRead} = api;
 const KEY = 'hikaya.zh.marks';
-let DB = {}; try { DB = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {}
+let DB = HK.read(KEY);
 const HL = [['y', 'أصفر', '#ffe25e'], ['g', 'أخضر', '#a6ecb4'], ['b', 'أزرق', '#a5dcff'], ['p', 'وردي', '#ffbfdd'], ['o', 'برتقالي', '#ffc98a']];
 const PEN = [['#e0402a', 'أحمر'], ['#1f7fe0', 'أزرق'], ['#17945a', 'أخضر'], ['#8a4fd0', 'بنفسجي']];
 const ic = d => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -21,7 +21,7 @@ const snap = () => { undo.push(JSON.stringify(cur())); if (undo.length > 40) und
 function store() {
   const c = DB[key];
   if (c && !Object.keys(c.h).length && !Object.keys(c.n).length && !c.d.length) delete DB[key];
-  try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch (e) { toast('مساحة المتصفح ممتلئة، لم يُحفظ آخر تغيير'); }
+  HK.write(KEY, DB);
 }
 
 /* ---------- الرسم ---------- */

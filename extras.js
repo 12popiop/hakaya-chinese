@@ -284,10 +284,10 @@ views.videos = () => {
 /* ---------- الدعم ---------- */
 views.support = () => {
   const ok = /^https:\/\//.test(CONFIG.donate || '');
-  V.innerHTML = `<section class="tal"><div class="wrap"><h1>الموقع مجاني، وبدعمك يتحسّن</h1><p>كل القصص والتدريبات مفتوحة للجميع. التبرّع اختياري تماماً، ولا يغيّر شيئاً مما يراه الطالب.</p>
-    <p>${ok ? `<a class="btn pri" href="${esc(CONFIG.donate)}" target="_blank" rel="noopener">تبرّع للموقع</a>` : '<button class="btn pri" disabled>رابط التبرّع قريباً</button>'}</p></div></section>
-  <section class="band"><div class="wrap"><h2>أين نريد أن يذهب الدعم؟</h2><div class="grid2">${[['تسجيلات صوتية احترافية', 'أصوات بشرية أو عالية الجودة لكل كلمة وقصة، بدل صوت المتصفح.'], ['مراجعة لغوية', 'مدرّس متخصّص يراجع القصص والتعريفات والترجمة.'], ['حسابات واستضافة', 'حفظ تقدّم الطالب على كل أجهزته.']].map(([h, p]) => `<div class="pvc"><h3>${h}</h3><p>${p}</p></div>`).join('')}</div>
-  <h2 style="margin-top:34px">ادعمنا بلا مال</h2><div class="grid2">${[['اكتب قصة', '#community', 'قصص الطلاب'], ['علّق على قصة أعجبتك', '#stories', 'القصص'], ['شجّع موهبة', '#talent', 'ركن المواهب']].map(([h, a, b]) => `<div class="pvc"><h3>${h}</h3><a class="btn" href="${a}">${b}</a></div>`).join('')}</div></div></section>`;
+  V.innerHTML = `<section class="tal"><div class="wrap"><h1>الموقع مجاني، وبدعمك يتحسّن</h1><p>${ok ? 'كل القصص والتدريبات مفتوحة للجميع. التبرّع اختياري تماماً، ولا يغيّر شيئاً مما يراه الطالب.' : 'كل القصص والتدريبات مفتوحة للجميع. أنفع دعم الآن أن تخبرنا بالأخطاء وتشارك الموقع.'}</p>
+    <p>${ok ? `<a class="btn pri" href="${esc(CONFIG.donate)}" target="_blank" rel="noopener">تبرّع للموقع</a>` : '<button type="button" class="btn pri" data-report>أبلغ عن خطأ أو اقترح تحسيناً</button>'}</p></div></section>
+  <section class="band"><div class="wrap"><h2>أين نريد أن يذهب الدعم؟</h2><div class="grid2">${[['تسجيلات صوتية احترافية', 'أصوات بشرية للقصص والكلمات، بدل الأصوات المولّدة آلياً.'], ['مراجعة لغوية', 'مدرّس متخصّص يراجع القصص والتعريفات والترجمة.'], ['حسابات واستضافة', 'حفظ تقدّم الطالب على كل أجهزته.']].map(([h, p]) => `<div class="pvc"><h3>${h}</h3><p>${p}</p></div>`).join('')}</div>
+  <h2 style="margin-top:34px">ادعمنا بلا مال</h2><div class="grid2">${[['اكتب قصة', '#community', 'قصص الطلاب'], ['علّق على قصة أعجبتك', '#stories', 'القصص'], ['شجّع موهبة', '#talent', 'ركن المواهب'], ...(HK.claude ? [] : [['اقرأ قصة وأخبر صديقاً عنها', '#stories', 'القصص'], ['تابع تقدّمك بخطة', '#plan', 'خطتي']])].filter(x => HK.claude || (!HK.off.includes(x[1].slice(1)) && !x[0].startsWith('علّق'))).map(([h, a, b]) => `<div class="pvc"><h3>${h}</h3><a class="btn" href="${a}">${b}</a></div>`).join('')}</div></div></section>`;
 };
 
 /* ---------- الأزرار ---------- */
