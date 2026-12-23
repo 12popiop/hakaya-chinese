@@ -130,3 +130,49 @@ for(const file of ['out/index.html','out/account/index.html','out/account.html']
  fs.writeFileSync(file,doc.replace('</head>',icons+'</head>'));
 }
 
+
+// Public, crawlable reading editions from the active story scripts only.
+const origin='https://hakaya-chinese.vercel.app';
+const escSEO=x=>String(x??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const ctx=vm.createContext({},{codeGeneration:{strings:false,wasm:false}});
+vm.runInContext('window=globalThis',ctx);
+for(const [,src] of read('index.html').replace(/<!--[\s\S]*?-->/g,'').matchAll(/<script src="(data\/(?:rows|hsk\d+|more-\d+)\.js)(?:\?[^"]*)?"/g)){
+ vm.runInContext(read(src),ctx,{filename:src,timeout:5000});
+}
+const catalog=new Map();
+for(const s of ctx.STORIES){
+ if(!/^[a-z0-9_-]+$/i.test(s.id)||!s.ar||!s.text||catalog.has(s.id))throw Error('Check story '+s.id);
+ catalog.set(s.id,s)
+}
+const meta=(path,title,desc)=>`<title>${escSEO(title)}</title><meta name="description" content="${escSEO(desc)}"><link rel="canonical" href="${origin+path}"><meta property="og:type" content="${path.startsWith('/stories/')&&path!='/stories/'?'article':'website'}"><meta property="og:site_name" content="حكايا الصينية"><meta property="og:title" content="${escSEO(title)}"><meta property="og:description" content="${escSEO(desc)}"><meta property="og:url" content="${origin+path}"><meta property="og:image" content="${origin}/hakaya-gold-512.png"><meta property="og:image:alt" content="حكايا الصينية"><meta name="twitter:card" content="summary">`;
+const homeTitle='حكايا الصينية | تعلّم الصينية بالقصص مع شرح بالعربية';
+const description='تعلّم اللغة الصينية مجانًا عبر قصص من HSK 1 إلى HSK 7–9 مع الشرح بالعربية والنطق والبينين. احفظ مفرداتك وتدرّب على النغمات وكتابة الحروف.';
+const indexFile='out/index.html';
+const mainPage=read(indexFile).replace(/<title>.*?<\/title>/,()=>meta('/',homeTitle,description)).replace(/<meta name="description" content="موقع لتعلّم[^>]*>/,'').replace('</footer>','<p><a href="/stories/">فهرس القصص الصينية حسب مستوى HSK</a></p></footer>');
+fs.writeFileSync(indexFile,mainPage);
+const urls=['/'];
+function publishPage(path,title,desc,body){
+ const folder='out'+path;fs.mkdirSync(folder,{recursive:true});
+ fs.writeFileSync(folder+'index.html',`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${meta(path,title,desc)}<link rel="icon" href="/hakaya-gold-48.png"><link rel="apple-touch-icon" href="/hakaya-gold-180.png"><style>body{margin:auto;max-width:780px;padding:24px 6%;background:#fffbef;color:#073b3a;font:18px/1.9 Tahoma,Arial}nav{display:flex;align-items:center;gap:20px;border-bottom:1px solid #d8d4c6;padding-bottom:16px}img{border-radius:10px}a{color:#096058;text-underline-offset:4px}h1{line-height:1.5;font-size:1.7em}h2{color:#a33320}article{font:23px/2 serif;overflow-wrap:anywhere}.go{display:inline-block;background:#9f321e;color:white;padding:9px 18px;border-radius:10px;text-decoration:none}li{padding:9px 0;border-bottom:1px solid #dedace}ul{list-style:none;padding:0}</style></head><body><nav><img alt="" width="44" height="44" src="/hakaya-gold-48.png"><a href="/">حكايا الصينية</a><a href="/stories/">الفهرس</a></nav><main>${body}</main></body></html>`);
+ urls.push(path)
+}
+let list='<h1>القصص الصينية حسب المستوى</h1><p>اختر قصة لقراءتها بالصينية، ثم افتح القارئ التفاعلي للاستماع ومعرفة معاني الكلمات بالعربية.</p>';
+for(const level of [...new Set([...catalog.values()].map(s=>s.lvl))].sort()){
+ list+='<h2 dir="ltr">'+escSEO(level)+'</h2><ul>';
+ for(const s of catalog.values()){
+ if(s.lvl!==level)continue;
+ const path='/stories/'+s.id+'/',ar=escSEO(s.ar),cn=escSEO(s.title),summary=escSEO(s.sum);
+ list+='<li><a href="'+path+'">'+ar+' · <bdi lang="zh-Hans">'+cn+'</bdi></a></li>';
+ const action='<a class="go" href="/#story-'+s.id+'">استمع واقرأ مع الشرح بالعربية ←</a>';
+ const story=String(s.text).replace(/[\[\]]/g,'').trim().split(/\n+/).map(p=>'<p>'+escSEO(p)+'</p>').join('');
+ publishPage(path,s.ar+' | '+s.title+' · '+level+' | حكايا الصينية',(s.sum||s.ar)+' اقرأ القصة بالصينية مع النطق وشرح المفردات بالعربية للمستوى '+level+'.','<h1>'+ar+'</h1><h2 lang="zh-Hans" dir="ltr">'+cn+'</h2><p>'+escSEO(level)+' · '+summary+'</p>'+action+'<article lang="zh-Hans" dir="ltr">'+story+'</article>'+action+' <a href="/stories/">كل القصص</a>');
+ }
+ list+='</ul>'
+}
+publishPage('/stories/','قصص صينية حسب مستوى HSK | حكايا الصينية',description,list);
+fs.writeFileSync('out/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+urls.map(u=>'<url><loc>'+origin+u+'</loc></url>').join('\n')+'\n</urlset>');
+fs.writeFileSync('out/robots.txt','User-agent: *\nAllow: /\nSitemap: '+origin+'/sitemap.xml\n');
+const proof='googlee4351f5dd7a42fdf.html';
+fs.writeFileSync('out/'+proof,'google-site-verification: '+proof);
+console.log('Public story pages:',catalog.size);
+
