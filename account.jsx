@@ -43,9 +43,20 @@ export default function Account(){
  a.download='hakaya-chinese-cloud.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)
  setMsg('ارجع إلى صفحة التقدم واستورد الملف لاستعادة النسخة. احتفظ بنسخة محلية أولًا.')
  }
+ function restore(){
+ if(!keys.every(k=>object(row.snapshot[k])))throw Error('نسخة غير صالحة')
+ if(!confirm('ستحلّ النسخة السحابية محلّ التقدم الموجود على هذا الجهاز. هل تتابع؟'))return
+ const old=keys.map(k=>localStorage.getItem(k))
+ try{keys.forEach(k=>localStorage.setItem(k,JSON.stringify(row.snapshot[k])))}
+ catch{
+ keys.forEach((k,i)=>{try{old[i]===null?localStorage.removeItem(k):localStorage.setItem(k,old[i])}catch{}})
+ throw Error('لم تُستعد النسخة، لأن المتصفح رفض حفظها. تقدّمك الحالي كما هو.')
+ }
+ setMsg('استُعيد تقدّمك على هذا الجهاز. افتح الصفحة الرئيسية لتكمل. إذا كان الموقع مفتوحًا في تبويب آخر فأعد تحميله أولًا.')
+ }
  return <main dir="rtl" lang="ar">
  <Head><title>حسابي | حكايا الصينية</title></Head>
- <style>{'body{background:#fbf6ec;color:#173f39;font:18px/1.8 Tahoma,Arial;margin:0}main{max-width:560px;margin:5vh auto;padding:24px}section{border-top:2px solid #d9c6a3;margin-top:24px;padding-top:16px}button,input{font:inherit;border-radius:12px;padding:10px 16px;margin:5px 0 5px 8px;border:1px solid #236055}input{box-sizing:border-box;width:100%}button{background:#174d45;color:white;cursor:pointer}button:disabled{opacity:.55}a{color:#884024}small{display:block}'} </style>
+ <style dangerouslySetInnerHTML={{__html:'body{background:#fbf6ec;color:#173f39;font:18px/1.8 Tahoma,Arial;margin:0}main{max-width:560px;margin:5vh auto;padding:24px}section{border-top:2px solid #d9c6a3;margin-top:24px;padding-top:16px}button,input{font:inherit;border-radius:12px;padding:10px 16px;margin:5px 0 5px 8px;border:1px solid #236055}input{box-sizing:border-box;width:100%}button{background:#174d45;color:white;cursor:pointer}button:disabled{opacity:.55}a{color:#884024}small{display:block}'}}/>
  <a href="/">حكايا 中文 · الرئيسية</a><h1>{user?"حسابي":"تسجيل الدخول"}</h1>
  <p>{user?'تُحفظ النسخة السحابية يدويًا.':'تقدر تتعلم دون حساب، أو تدخل لحفظ نسخة من تقدّمك.'}</p>
  {!user?<form onSubmit={e=>{e.preventDefault();run(async()=>{checked(await db.auth.signInWithOtp({email:email.trim(),options:{emailRedirectTo:'https://hakaya-chinese.vercel.app/account/'}}));setMsg('استلمنا طلبك. افتح أحدث رابط في بريدك على جهاز الدراسة. تحقق من البريد المزعج إذا لم تجده.')})}}>
@@ -55,7 +66,7 @@ export default function Account(){
  <p>احفظ فقط من جهازك الشخصي. تأكد أن التقدم الموجود على الجهاز يخصك.</p>
  <button disabled={busy} onClick={()=>run(load)}>جلب النسخة السحابية</button>
  {row!==undefined&&<button disabled={busy} onClick={()=>run(save)}>حفظ تقدم هذا الجهاز</button>}
- {row&&<><p>آخر حفظ {new Date(row.saved_at).toLocaleString('ar')}</p><button disabled={busy} onClick={()=>run(download)}>تنزيل للاستعادة</button><button disabled={busy} onClick={()=>run(async()=>{if(confirm('حذف نسختك السحابية فقط؟')){checked(await table().delete().eq('language','zh').eq('revision',row.revision).select().single());setRow(null);setMsg('حُذفت النسخة السحابية')}})}>حذف النسخة السحابية</button></>}
+ {row&&<><p>آخر حفظ {new Date(row.saved_at).toLocaleString('ar')}</p><button disabled={busy} onClick={()=>run(restore)}>استعادة على هذا الجهاز</button><button disabled={busy} onClick={()=>run(download)}>تنزيل ملف</button><button disabled={busy} onClick={()=>run(async()=>{if(confirm('حذف نسختك السحابية فقط؟')){checked(await table().delete().eq('language','zh').eq('revision',row.revision).select().single());setRow(null);setMsg('حُذفت النسخة السحابية')}})}>حذف النسخة السحابية</button></>}
  </section>}
  <p role="status" style={{fontWeight:700,color:"#81401b"}}>{busy?'لحظة من فضلك…':msg}</p>
  <small>تبقى الجلسة عند تحديث التبويب وتنتهي عند إغلاقه أو تسجيل الخروج. تُحفظ بياناتك محليًا حتى تختار نسخ تقدّمك ودفترك وكتاباتك وملاحظاتك إلى Supabase في ألمانيا.</small><section><a href="/#progress">النسخ والاستعادة على هذا الجهاز</a><small>تستطيع مواصلة التعلّم دون حساب.</small></section></main>

@@ -48,6 +48,8 @@ html=html.replace('<head>','<head><script src="/auth-return.js"></script>')
  .account-link:focus-visible{outline:3px solid white}
  .account-link .english,html[lang=en] .account-link .arabic{display:none}
  html[lang=en] .account-link .english{display:inline}
+ @media(min-width:700.02px) and (max-width:1270px){#nav a[href="#tones"],#nav a[href="#skills"],#nav a[href="#plan"]{display:none}.more>div a.mob[href="#tones"],.more>div a.mob[href="#skills"],.more>div a.mob[href="#plan"]{display:block!important}}
+ @media(min-width:700.02px) and (max-width:960px){#nav a[href="#practice"],#nav a[href="#notebook"]{display:none}.more>div a.mob[href="#practice"],.more>div a.mob[href="#notebook"]{display:block!important}}
  @media(max-width:540px){.top .brand span{display:none}.account-link{padding:6px 9px;font-size:15px}.top{gap:5px;padding-inline:8px}}
  @media(max-width:365px){.account-link svg{display:none}.top{flex-wrap:wrap}}
  </style>`)
@@ -148,7 +150,7 @@ const meta=(path,title,desc)=>`<title>${escSEO(title)}</title><meta name="descri
 const homeTitle='حكايا الصينية | تعلّم الصينية بالقصص مع شرح بالعربية';
 const description='تعلّم اللغة الصينية مجانًا عبر قصص من HSK 1 إلى HSK 7–9 مع الشرح بالعربية والنطق والبينين. احفظ مفرداتك وتدرّب على النغمات وكتابة الحروف.';
 const indexFile='out/index.html';
-const mainPage=read(indexFile).replace(/<title>.*?<\/title>/,()=>meta('/',homeTitle,description)).replace(/<meta name="description" content="موقع لتعلّم[^>]*>/,'').replace('</footer>','<p><a href="/stories/">فهرس القصص الصينية حسب مستوى HSK</a></p></footer>');
+const mainPage=read(indexFile).replace(/<link rel="canonical"[^>]*>\r?\n?/,'').replace(/<title>.*?<\/title>/,()=>meta('/',homeTitle,description)).replace(/<meta name="description" content="موقع لتعلّم[^>]*>/,'').replace('</footer>','<p><a href="/stories/">فهرس القصص الصينية حسب مستوى HSK</a></p></footer>');
 fs.writeFileSync(indexFile,mainPage);
 const urls=['/'];
 function publishPage(path,title,desc,body){
