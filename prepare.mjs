@@ -170,6 +170,50 @@ for(const level of [...new Set([...catalog.values()].map(s=>s.lvl))].sort()){
  list+='</ul>'
 }
 publishPage('/stories/','قصص صينية حسب مستوى HSK | حكايا الصينية',description,list);
+function enrich(){
+ const name='حكايا الصينية',home=origin+'/',levels=[...new Set([...catalog.values()].map(x=>x.lvl))].sort(), label=l=>l.replace('HSK','HSK '),lp=l=>'/levels/'+l.toLowerCase()+'/',sp=s=>'/stories/'+s.id+'/',link=(p,t)=>`<a href="${p}">${escSEO(t)}</a>`, levelLinks=levels.map(l=>link(lp(l),label(l))).join(' ');
+ const tips=['ابدأ بجملة قصيرة. حدّد من يتكلم، ثم استمع إليها وردّدها قبل كشف المعنى.','ابحث عن كلمات الوقت مثل 今天 و明天. كيف يتغير ترتيب الأحداث إذا بدّلت بينهما؟','تابع أفعال الحركة واتجاهها. ارسم مسار الشخصية من أول القصة إلى نهايتها.','حدّد سبب كل حدث ونتيجته، ثم لخّصهما في جملة تبدأ بـ 因为 وتنتهي بجواب يبدأ بـ 所以.','قارن بين كلام الشخصية وأفعالها. اختر عبارتين من النص تدعمان تفسيرك.','ابحث عن تغيّر نبرة الراوي. أعد صياغة أكثر جملة ساخرة بأسلوب محايد.','اقرأ على مرحلتين. لخّص الحجة أولًا، ثم افحص الاستعارات والإشارات الثقافية التي اختارها الكاتب.'];
+ const guides=[
+ ['start','تعلّم الصينية من الصفر بالقصص','اقرأ أول حوار لك بين قطة وفتاة، وتعلّم كيف تطلب الشاي بالصينية.','جرّب قراءة الجملة قبل النظر إلى معناها. حرف 我 يعني «أنا»، و想 هنا تعني «أريد»، و喝 تعني «أشرب»، و茶 هي «الشاي».','我想喝茶。','Wǒ xiǎng hē chá.','أريد أن أشرب الشاي.','استبدل 茶 بكلمة 水 (shuǐ) للماء. كيف تطلب شرب الماء؟','我想喝水。 — Wǒ xiǎng hē shuǐ. افتح قصة القطة واستمع إلى الجملة الأصلية ثم قارنها بإجابتك.','cat-tea'],
+ ['tones','النغمات الصينية الأربع للمبتدئين','جرّب المقطع ma بأربع نغمات واسمع كيف يغيّر ارتفاع الصوت معنى الكلمة.','الأولى عالية ثابتة mā، والثانية تصعد má، والثالثة تنخفض وقد تعود للصعود عند نطقها منفردة mǎ، والرابعة تهبط بسرعة mà. تدل العلامة فوق الحرف على مسار النغمة.','妈 · 麻 · 马 · 骂','mā · má · mǎ · mà','أمّ، قنّب، حصان، يوبّخ.','أي مقطع يعني حصانًا، má أم mǎ؟ وكيف تختلف حركته عن mà؟','马 تُقرأ mǎ بالنغمة الثالثة المنخفضة. أمّا 骂 فتُقرأ mà بهبوط حاد. درّب أذنك على الفرق في قسم النغمات.','moon-friend'],
+ ['pinyin','كيف تقرأ البينين Pinyin مع الحروف الصينية؟','تعلّم قراءة المقاطع الصوتية وعلامات النغمات في تحية صينية قصيرة.','البينين يكتب نطق الصينية المعيارية بحروف لاتينية. في 你好 يمثّل nǐ الحرف 你 ويعني «أنت»، وhǎo يمثّل 好 ويعني «جيّد». الكلمتان معًا تحية شائعة.','你好！','Nǐ hǎo!','مرحبًا!','لماذا يبدو المقطع الأول صاعدًا عندما تسمع التحية، مع أن علامته تشير إلى النغمة الثالثة؟','عندما تتجاور نغمتان ثالثتان هنا تُنطق الأولى كنغمة ثانية، فتسمع ní hǎo. يبقى البينين التعليمي عادةً nǐ hǎo. قارن التحية المكتوبة بنطقها في قصة القطة.','cat-tea'],
+ ['time','كلمات الوقت بالصينية في جمل قصيرة','تدرّب على كلمات أمس واليوم وغدًا، وغيّر وقت الجملة دون تغيير شكل الفعل.','昨天 (zuótiān) تعني أمس، و今天 (jīntiān) اليوم، و明天 (míngtiān) غدًا. في الجملة التالية جاءت كلمة الوقت بين الفاعل والفعل. ويمكن أيضًا وضعها أول الجملة.','我今天看书。','Wǒ jīntiān kàn shū.','أقرأ اليوم كتابًا.','قل «غدًا أقرأ كتابًا» وضع كلمة الوقت في بداية الجملة.','明天我看书。 — Míngtiān wǒ kàn shū. ظلّ الفعل 看 كما هو. ابحث في أول قصة عن 今天 وفي نهايتها عن 明天.','cat-tea']
+ ];
+ const gpath=g=>'/learn/'+g[0]+'/',allGuides=guides.map(g=>`<li>${link(gpath(g),g[1])}</li>`).join('');
+ const shortcuts=`<section class="routes"><h2>اختر مستوى القراءة</h2><div>${levelLinks}</div><h2>دروس قصيرة</h2><ul>${allGuides}</ul></section>`;
+ const style=`<style>.routes a,.steps a{display:inline-block;padding:7px 12px;margin:4px 1px;background:#f7ebd7;color:#74231b;border-radius:9px;text-decoration:none;font-weight:bold}.routes a:hover,.steps a:hover{text-decoration:underline}.routes ul{padding:0;list-style:none}.routes li{display:inline-block;border:none;padding:0}.steps{margin:30px 0 12px;padding-top:16px;border-top:1px solid #dacfb9}.sample{background:#073b3a;color:#fff6de;padding:24px;text-align:center;border-radius:16px}.sample b{display:block;font:32px/1.6 serif}.sample span{display:block;color:#ffd889;font-size:20px}details{padding:16px;background:#f4ecd9;border-radius:12px}summary{cursor:pointer;font-weight:bold}</style>`;
+ const schema=data=>'<script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org',...data}).replace(/</g,'\\u003c')+'</script>';
+ const web={'@type':'WebSite','@id':home+'#website',name,alternateName:['حكايا','Hakaya Chinese'],url:home,inLanguage:'ar'};
+ function decorate(path,title,type,trail,extra='',language='ar'){
+ const file='out'+path+'index.html';
+ const crumbs=trail.map(([p,t],i)=>({'@type':'ListItem',position:i+1,name:t,item:origin+p}));
+ const data=schema({'@type':type,name:title,url:origin+path,inLanguage:language,isPartOf:{'@id':web['@id'],'@type':'WebSite',name,url:home},breadcrumb:{'@type':'BreadcrumbList',itemListElement:crumbs}});
+ const bread='<div class="steps">'+trail.slice(0,-1).map(([p,t])=>link(p,t)).join(' / ')+'</div>';
+ fs.writeFileSync(file,read(file).replace('</head>',()=>style+data+'</head>').replace('<main>',()=>'<main>'+bread).replace('</main>',()=>extra+'</main>'));
+ }
+ const root=['/',name],library=['/stories/','مكتبة القصص'];
+ fs.writeFileSync(indexFile,read(indexFile).replace('</head>',()=>style+schema(web)+'</head>').replace('</footer>',()=>shortcuts+'</footer>'));
+ decorate('/stories/',library[1],'CollectionPage',[root,library],shortcuts);
+ let directory=read('out/stories/index.html');
+ for(const [i,l] of levels.entries()){
+ const group=[...catalog.values()].filter(s=>s.lvl===l),title='قصص صينية للمستوى '+label(l),path=lp(l);
+ const rows=group.map(s=>`<li>${link(sp(s),s.ar)} · <bdi lang="zh-Hans">${escSEO(s.title)}</bdi><br>${escSEO(s.sum)}</li>`).join('');
+ publishPage(path,title+' | '+name,`${group.length} قصة صينية للمستوى ${label(l)} مع الملخص العربي والنطق والتدريب على المفردات. ${tips[i]}`,`<h1>${title}</h1><p>${group.length} قصة · ${tips[i]}</p><ul>${rows}</ul>${shortcuts}`);
+ decorate(path,title,'CollectionPage',[root,library,[path,title]]);
+ directory=directory.replace('<h2 dir="ltr">'+l+'</h2>','<h2>'+link(path,title)+'</h2>');
+ group.forEach((s,j)=>{
+ const nav='<section class="steps"><h2>تابع القراءة</h2>'+[[-1,'السابقة'],[1,'التالية']].map(([delta,t])=>group[j+delta]?link(sp(group[j+delta]),t+' · '+group[j+delta].ar):'').join(' ')+ '</section>';
+ decorate(sp(s),s.ar,'WebPage',[root,library,[path,title],[sp(s),s.ar]],nav,['ar','zh-Hans'])
+ })
+ }
+ fs.writeFileSync('out/stories/index.html',directory);
+ for(const g of guides){
+ const [id,title,desc,lesson,cn,py,ar,exercise,answer,story]=g;
+ publishPage(gpath(g),title+' | '+name,desc,`<h1>${title}</h1><p>${desc}</p><p>${lesson}</p><div class="sample"><b dir="ltr" lang="zh-Hans">${cn}</b><span dir="ltr">${py}</span>${ar}</div><h2>جرّب بنفسك</h2><p>${exercise}</p><details><summary>اعرض الإجابة والشرح</summary><p>${answer}</p></details><p>${id==='tones'?link('/#tones','تدريب النغمات'):link('/#story-'+story,'استمع للقصة في القارئ')} · ${link('/levels/hsk1/','قصص المبتدئين')}</p>${shortcuts}`);
+ decorate(gpath(g),title,'WebPage',[root,[gpath(g),title]]);
+ }
+}
+enrich();
 fs.writeFileSync('out/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+urls.map(u=>'<url><loc>'+origin+u+'</loc></url>').join('\n')+'\n</urlset>');
 fs.writeFileSync('out/robots.txt','User-agent: *\nAllow: /\nSitemap: '+origin+'/sitemap.xml\n');
 const proof='googlee4351f5dd7a42fdf.html';
@@ -178,7 +222,8 @@ console.log('Public story pages:',catalog.size);
 
 
 // Silent home hero. Keep the reader and its audio untouched.
-copy('hakaya-bg.mp4');copy('hakaya-bg.jpg');
-fs.writeFileSync('out/hakaya-bg.js',"(()=>{\nfunction init(){\n const box=document.querySelector('.hero .hero-art:not(.cinema)');\n if(!box)return;\n box.classList.add('cinema');\n const video=document.createElement('video'),button=document.createElement('button');\n video.defaultMuted=true;video.muted=true;video.playsInline=true;video.loop=true;\n video.setAttribute('aria-hidden','true');video.poster='/hakaya-bg.jpg';video.preload='none';\n const english=document.documentElement.lang==='en';\n function label(){\n button.textContent=video.paused?'▶':'Ⅱ';\n button.title=video.paused?(english?'Play background':'تشغيل الخلفية'):(english?'Pause background':'إيقاف الخلفية مؤقتًا');\n button.setAttribute('aria-label',button.title)\n }\n video.onplay=video.onpause=label;label();\n function play(){if(!video.hasAttribute('src'))video.src='/hakaya-bg.mp4';video.play().catch(label)}\n button.type='button';button.onclick=()=>video.paused?play():video.pause();\n video.onerror=()=>{button.hidden=true;video.hidden=true};\n box.replaceChildren(video,button);\n if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!navigator.connection?.saveData)play()\n}\nnew MutationObserver(init).observe(document.getElementById('view'),{childList:true,subtree:true});init()\n})();");
+copy('hakaya-light.mp4');copy('hakaya-bg.jpg');
+fs.writeFileSync('out/hakaya-bg.js',"(()=>{\nfunction init(){\n const box=document.querySelector('.hero .hero-art:not(.cinema)');\n if(!box)return;\n box.classList.add('cinema');\n const video=document.createElement('video'),button=document.createElement('button');\n video.defaultMuted=true;video.muted=true;video.playsInline=true;video.loop=true;\n video.setAttribute('aria-hidden','true');video.poster='/hakaya-bg.jpg';video.preload='none';\n const english=document.documentElement.lang==='en';\n function label(){\n button.textContent=video.paused?'▶':'Ⅱ';\n button.title=video.paused?(english?'Play background':'تشغيل الخلفية'):(english?'Pause background':'إيقاف الخلفية مؤقتًا');\n button.setAttribute('aria-label',button.title)\n }\n video.onplay=video.onpause=label;label();\n function play(){if(!video.hasAttribute('src'))video.src='/hakaya-light.mp4';video.play().catch(label)}\n button.type='button';button.onclick=()=>video.paused?play():video.pause();\n video.onerror=()=>{button.hidden=true;video.hidden=true};\n box.replaceChildren(video,button);\n if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!navigator.connection?.saveData&&!/2g/.test(navigator.connection?.effectiveType||''))play()\n}\nnew MutationObserver(init).observe(document.getElementById('view'),{childList:true,subtree:true});init()\n})();");
 fs.writeFileSync(indexFile,read(indexFile).replace('</head>',"<style>.hero:has(.cinema){background:linear-gradient(110deg,#210f0a,#48140f 55%,#822319);padding-block:0}.hero .wrap:has(.cinema){align-items:center}.hero:has(.cinema) .hero-txt{padding-block:32px}.hero .cinema{position:relative;aspect-ratio:864/880;width:100%;margin:0;background:center/cover url(/hakaya-bg.jpg);mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}.cinema video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}.hero .cinema button{position:absolute;bottom:5%;right:11%;width:44px;height:44px;border:1px solid #fff9;border-radius:50%;background:#180b08ce;color:white;cursor:pointer;font:700 18px Arial}.cinema button:focus-visible{outline:3px solid #ffc43a}@media(max-width:820px){.hero .cinema{max-width:460px;justify-self:center}.hero:has(.cinema) .hero-txt{padding-block:0 26px}}</style><script defer src=\"/hakaya-bg.js\"></script></head>"));
+
 
