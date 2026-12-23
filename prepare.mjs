@@ -119,3 +119,14 @@ fs.writeFileSync('out/audio.js',enhanced);
 fs.writeFileSync('out/index.html',html.replace("connect-src 'self';","connect-src 'self' "+host+";").replace('src="audio.js?v=p1"', 'src="audio.js?v=r2-'+createHash('sha256').update(enhanced).digest('hex').slice(0,12)+'"'));
 
 
+
+const brandSizes=[16,32,48,180,192,512];
+for(const size of brandSizes)fs.copyFileSync('hakaya-gold-'+size+'.png','out/hakaya-gold-'+size+'.png');
+fs.copyFileSync('favicon.ico','out/favicon.ico');
+for(const file of ['out/index.html','out/account/index.html','out/account.html']){
+ if(!fs.existsSync(file))continue;
+ let doc=fs.readFileSync(file,'utf8').replace(/<link\b[^>]*rel=["'](?:shortcut icon|icon|apple-touch-icon)["'][^>]*>/gi,'');
+ const icons=brandSizes.map(n=>'<link rel="'+(n===180?'apple-touch-icon':'icon')+'" type="image/png" sizes="'+n+'x'+n+'" href="/hakaya-gold-'+n+'.png">').join('');
+ fs.writeFileSync(file,doc.replace('</head>',icons+'</head>'));
+}
+
