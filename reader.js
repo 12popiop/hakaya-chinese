@@ -46,7 +46,7 @@
   const key = 'hakaya.zh.parallelArabic';
   let visible = true, request;
   try { visible = localStorage.getItem(key) !== 'off'; } catch {}
-  const translations = () => request ||= fetch('data/parallel-ar.json?v=h58').then(r => {
+  const translations = () => request ||= fetch('data/parallel-ar.json?v=h59').then(r => {
     if (!r.ok) throw Error(r.status);
     return r.json();
   }).catch(error => { request = null; throw error; });
